@@ -1,0 +1,2926 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>临床医学学生模拟人生（15岁—55岁）· 无影灯下的生命手记</title>
+  <style>
+    :root {
+      --bg-porcelain: #F8FAFC;
+      --bg-grid: #E2E8F0;
+      --card-bg: #FFFFFF;
+      --scrubs-blue: #0284C7;
+      --scrubs-blue-light: #E0F2FE;
+      --scrubs-blue-dark: #0369A1;
+      --emerald: #0D9488;
+      --emerald-light: #CCFBF1;
+      --coral-red: #E11D48;
+      --coral-light: #FFE4E6;
+      --amber: #D97706;
+      --amber-light: #FEF3C7;
+      --ink-900: #0F172A;
+      --ink-700: #334155;
+      --ink-500: #64748B;
+      --ink-400: #94A3B8;
+      --border-soft: #E2E8F0;
+      --shadow-card: 0 4px 20px -2px rgba(15, 23, 42, 0.06), 0 1px 4px -1px rgba(15, 23, 42, 0.04);
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-porcelain);
+      background-image:
+        linear-gradient(to right, rgba(226, 232, 240, 0.45) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(226, 232, 240, 0.45) 1px, transparent 1px);
+      background-size: 24px 24px;
+      color: var(--ink-900);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", Roboto, sans-serif;
+      line-height: 1.6;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* Animations */
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(14px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes statBounce {
+      0% { transform: scale(1); }
+      35% { transform: scale(1.22); }
+      70% { transform: scale(0.95); }
+      100% { transform: scale(1); }
+    }
+
+    @keyframes floatDelta {
+      0% { opacity: 0; transform: translateY(6px) scale(0.9); }
+      20% { opacity: 1; transform: translateY(0) scale(1.05); }
+      80% { opacity: 1; transform: translateY(-10px) scale(1); }
+      100% { opacity: 0; transform: translateY(-16px) scale(0.95); }
+    }
+
+    @keyframes ecgPulse {
+      0% { stroke-dashoffset: 240; }
+      100% { stroke-dashoffset: 0; }
+    }
+
+    @keyframes overworkBreath {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(225, 29, 72, 0.35), var(--shadow-card); border-color: rgba(225, 29, 72, 0.6); }
+      50% { box-shadow: 0 0 0 6px rgba(225, 29, 72, 0.12), var(--shadow-card); border-color: rgba(225, 29, 72, 1); }
+    }
+
+    @keyframes flatlineShake {
+      0%, 100% { transform: translateX(0); }
+      15% { transform: translateX(-8px) rotate(-0.5deg); }
+      30% { transform: translateX(8px) rotate(0.5deg); }
+      45% { transform: translateX(-6px); }
+      60% { transform: translateX(6px); }
+      75% { transform: translateX(-3px); }
+      90% { transform: translateX(3px); }
+    }
+
+    @keyframes sheetSlideUp {
+      from { transform: translateY(100%); }
+      to { transform: translateY(0); }
+    }
+
+    .animate-card {
+      animation: fadeSlideUp 0.34s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .animate-shake {
+      animation: flatlineShake 0.65s ease-in-out;
+    }
+
+    /* Layout Container */
+    .app-shell {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 0 12px 48px;
+    }
+
+    /* Sticky Medical HUD */
+    .hud-wrapper {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      padding-top: 8px;
+      background: linear-gradient(to bottom, rgba(248, 250, 252, 0.98) 82%, rgba(248, 250, 252, 0));
+    }
+
+    .hud-card {
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(10px);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-lg);
+      padding: 10px 12px;
+      box-shadow: var(--shadow-card);
+      transition: border-color 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .hud-card.overwork-alert {
+      animation: overworkBreath 1.5s infinite ease-in-out;
+      background: #FFFBFB;
+    }
+
+    .hud-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .hud-identity {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .ecg-badge {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 44px;
+      height: 26px;
+      border-radius: 6px;
+      background: #0F172A;
+      flex-shrink: 0;
+      overflow: hidden;
+      border: 1px solid #1E293B;
+    }
+
+    .ecg-badge.alert {
+      background: #4C0519;
+      border-color: var(--coral-red);
+    }
+
+    .ecg-line {
+      stroke: #10B981;
+      stroke-width: 1.8;
+      fill: none;
+      stroke-dasharray: 120;
+      animation: ecgPulse 2.2s linear infinite;
+    }
+
+    .ecg-badge.alert .ecg-line {
+      stroke: #FB7185;
+      animation-duration: 1.1s;
+    }
+
+    .ecg-badge.flat .ecg-line {
+      stroke: #E11D48;
+      animation: none;
+      stroke-dasharray: none;
+    }
+
+    .hud-title-group {
+      min-width: 0;
+    }
+
+    .hud-name-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .hud-name {
+      font-weight: 700;
+      font-size: 14px;
+      color: var(--ink-900);
+      white-space: nowrap;
+    }
+
+    .hud-age-pill {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: var(--scrubs-blue-light);
+      color: var(--scrubs-blue-dark);
+      white-space: nowrap;
+    }
+
+    .hud-rank {
+      font-size: 11px;
+      color: var(--ink-500);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .overwork-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--coral-red);
+      background: var(--coral-light);
+      padding: 1px 6px;
+      border-radius: 999px;
+    }
+
+    .hud-actions {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      border: 1px solid var(--border-soft);
+      background: #FFFFFF;
+      color: var(--ink-700);
+      cursor: pointer;
+      transition: all 0.15s ease;
+      padding: 0;
+    }
+
+    .icon-btn:hover {
+      background: var(--scrubs-blue-light);
+      color: var(--scrubs-blue-dark);
+      border-color: #BAE6FD;
+    }
+
+    .icon-btn:active {
+      transform: scale(0.94);
+    }
+
+    /* 5-Stat Single-Row Compact Bar */
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 5px;
+    }
+
+    .stat-pill {
+      position: relative;
+      background: #F8FAFC;
+      border: 1px solid #E2E8F0;
+      border-radius: 10px;
+      padding: 5px 4px 4px;
+      text-align: center;
+      transition: background-color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .stat-pill.danger {
+      background: #FFF1F2;
+      border-color: #FECDD3;
+    }
+
+    .stat-pill.bounce {
+      animation: statBounce 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .stat-label-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      font-size: 10px;
+      color: var(--ink-500);
+      font-weight: 600;
+      line-height: 1.1;
+    }
+
+    .stat-val {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--ink-900);
+      margin: 2px 0 3px;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.1;
+    }
+
+    .stat-pill.danger .stat-val {
+      color: var(--coral-red);
+    }
+
+    .stat-bar-track {
+      height: 3px;
+      background: #E2E8F0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .stat-bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .stat-delta {
+      position: absolute;
+      top: -10px;
+      right: 2px;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 1px 5px;
+      border-radius: 999px;
+      pointer-events: none;
+      animation: floatDelta 1.2s ease forwards;
+      z-index: 10;
+    }
+
+    .stat-delta.pos {
+      background: #D1FAE5;
+      color: #065F46;
+    }
+
+    .stat-delta.neg {
+      background: #FFE4E6;
+      color: #9F1239;
+    }
+
+    /* Main Content Cards */
+    .main-stage {
+      margin-top: 12px;
+    }
+
+    .chart-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-lg);
+      padding: 18px 16px;
+      box-shadow: var(--shadow-card);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .chart-card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background: linear-gradient(90deg, var(--scrubs-blue), var(--emerald));
+    }
+
+    .chart-card.random-event::before {
+      background: linear-gradient(90deg, #F59E0B, #EA580C);
+    }
+
+    .chart-card.crisis-event {
+      border-color: #FDA4AF;
+      background: #FFFBFB;
+    }
+
+    .chart-card.crisis-event::before {
+      background: linear-gradient(90deg, #E11D48, #9F1239);
+    }
+
+    .act-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+
+    .act-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--scrubs-blue-dark);
+      background: var(--scrubs-blue-light);
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+
+    .act-tag.random {
+      color: #B45309;
+      background: var(--amber-light);
+    }
+
+    .act-tag.crisis {
+      color: #9F1239;
+      background: var(--coral-light);
+    }
+
+    .age-badge {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ink-500);
+      background: #F1F5F9;
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+
+    .scene-title {
+      margin: 0 0 10px;
+      font-size: 19px;
+      font-weight: 800;
+      color: var(--ink-900);
+      line-height: 1.35;
+    }
+
+    .scene-body {
+      font-size: 15px;
+      color: var(--ink-700);
+      line-height: 1.72;
+      margin: 0 0 16px;
+    }
+
+    .tags-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+
+    .tag-chip {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: #F1F5F9;
+      color: var(--ink-700);
+      border: 1px solid #E2E8F0;
+    }
+
+    .tag-chip.positive {
+      background: var(--emerald-light);
+      color: #0F766E;
+      border-color: #99F6E4;
+    }
+
+    .tag-chip.warning {
+      background: var(--coral-light);
+      color: #9F1239;
+      border-color: #FECDD3;
+    }
+
+    /* Full-width Touch Choice Buttons */
+    .choices-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .choice-btn {
+      width: 100%;
+      text-align: left;
+      background: #FFFFFF;
+      border: 1.5px solid #CBD5E1;
+      border-radius: var(--radius-md);
+      padding: 13px 14px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      position: relative;
+    }
+
+    .choice-btn:hover:not(:disabled) {
+      border-color: var(--scrubs-blue);
+      background: #F0F9FF;
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(2, 132, 199, 0.1);
+    }
+
+    .choice-btn:active:not(:disabled) {
+      transform: scale(0.985);
+    }
+
+    .choice-btn.exclusive {
+      border-color: #0D9488;
+      background: linear-gradient(to right, #F0FDFA, #FFFFFF);
+    }
+
+    .choice-btn:disabled {
+      opacity: 0.52;
+      cursor: not-allowed;
+      background: #F8FAFC;
+    }
+
+    .choice-main {
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--ink-900);
+      line-height: 1.45;
+    }
+
+    .choice-sub {
+      font-size: 12px;
+      color: var(--ink-500);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .exclusive-pill {
+      display: inline-block;
+      font-size: 10.5px;
+      font-weight: 700;
+      color: #0F766E;
+      background: #CCFBF1;
+      padding: 1px 6px;
+      border-radius: 4px;
+    }
+
+    .req-pill {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 600;
+      color: #B45309;
+      background: #FEF3C7;
+      padding: 1px 6px;
+      border-radius: 4px;
+    }
+
+    .req-pill.locked {
+      color: #9F1239;
+      background: #FFE4E6;
+    }
+
+    /* Primary & Secondary Action Buttons */
+    .btn-primary {
+      width: 100%;
+      padding: 14px 18px;
+      border-radius: var(--radius-md);
+      border: none;
+      background: linear-gradient(135deg, var(--scrubs-blue), var(--emerald));
+      color: #FFFFFF;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 4px 14px rgba(2, 132, 199, 0.25);
+      transition: transform 0.15s ease, opacity 0.15s ease;
+    }
+
+    .btn-primary:hover {
+      opacity: 0.94;
+    }
+
+    .btn-primary:active {
+      transform: scale(0.98);
+    }
+
+    .btn-secondary {
+      width: 100%;
+      padding: 12px 16px;
+      border-radius: var(--radius-md);
+      border: 1.5px solid #CBD5E1;
+      background: #FFFFFF;
+      color: var(--ink-700);
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+    }
+
+    .btn-secondary:hover {
+      background: #F1F5F9;
+    }
+
+    /* Outcome Reaction Box */
+    .outcome-box {
+      background: #F0F9FF;
+      border: 1px solid #BAE6FD;
+      border-radius: var(--radius-md);
+      padding: 14px;
+      margin-bottom: 16px;
+    }
+
+    .outcome-box.crisis {
+      background: #FFF1F2;
+      border-color: #FECDD3;
+    }
+
+    .outcome-deltas {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 10px;
+    }
+
+    .delta-chip {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 6px;
+    }
+
+    .delta-chip.pos {
+      background: #D1FAE5;
+      color: #065F46;
+    }
+
+    .delta-chip.neg {
+      background: #FFE4E6;
+      color: #9F1239;
+    }
+
+    /* Start Screen */
+    .hero-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-lg);
+      padding: 22px 18px;
+      box-shadow: var(--shadow-card);
+      margin-top: 14px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-card::before {
+      content: "";
+      position: absolute;
+      top: 0; left: 0; right: 0; height: 5px;
+      background: linear-gradient(90deg, var(--scrubs-blue), var(--emerald), var(--coral-red));
+    }
+
+    .hero-ecg-wrap {
+      width: 180px;
+      height: 36px;
+      margin: 0 auto 10px;
+      background: #0F172A;
+      border-radius: 999px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 14px;
+    }
+
+    .hero-title {
+      margin: 0 0 6px;
+      font-size: 22px;
+      font-weight: 900;
+      color: var(--ink-900);
+      letter-spacing: -0.02em;
+    }
+
+    .hero-sub {
+      margin: 0 0 14px;
+      font-size: 13.5px;
+      color: var(--ink-500);
+    }
+
+    .char-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+      margin-top: 14px;
+      text-align: left;
+    }
+
+    @media (min-width: 600px) {
+      .char-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .char-card {
+      background: #FFFFFF;
+      border: 1.5px solid var(--border-soft);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .char-card:hover {
+      border-color: var(--scrubs-blue);
+      box-shadow: 0 6px 16px rgba(2, 132, 199, 0.12);
+    }
+
+    .char-card.selected {
+      border-color: var(--scrubs-blue);
+      background: #F0F9FF;
+      box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.15);
+    }
+
+    .char-name {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--ink-900);
+    }
+
+    .char-archetype {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--scrubs-blue-dark);
+      margin-top: 2px;
+    }
+
+    .char-desc {
+      font-size: 12.5px;
+      color: var(--ink-700);
+      line-height: 1.5;
+    }
+
+    .char-mini-stats {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      font-size: 11px;
+      color: var(--ink-700);
+    }
+
+    .char-mini-stat {
+      background: #F1F5F9;
+      padding: 2px 6px;
+      border-radius: 5px;
+      font-weight: 600;
+    }
+
+    /* Diagnosis Share Card (Ending) */
+    .diagnosis-card {
+      background: #FFFFFF;
+      border: 2px solid var(--scrubs-blue);
+      border-radius: var(--radius-lg);
+      padding: 18px 16px;
+      margin: 14px 0;
+      position: relative;
+      box-shadow: 0 8px 24px rgba(2, 132, 199, 0.1);
+    }
+
+    .diagnosis-card.sudden-death {
+      border-color: var(--coral-red);
+      background: #FFFBFB;
+    }
+
+    .diagnosis-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1.5px dashed #CBD5E1;
+      padding-bottom: 10px;
+      margin-bottom: 12px;
+    }
+
+    .diagnosis-stamp {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--emerald);
+      border: 1.5px solid var(--emerald);
+      padding: 2px 8px;
+      border-radius: 6px;
+      transform: rotate(-3deg);
+    }
+
+    .diagnosis-stamp.red {
+      color: var(--coral-red);
+      border-color: var(--coral-red);
+    }
+
+    .diagnosis-quote {
+      background: #F8FAFC;
+      border-left: 3px solid var(--scrubs-blue);
+      padding: 10px 12px;
+      border-radius: 0 8px 8px 0;
+      font-size: 13.5px;
+      color: var(--ink-900);
+      font-weight: 600;
+      margin: 10px 0;
+    }
+
+    .diagnosis-card.sudden-death .diagnosis-quote {
+      border-left-color: var(--coral-red);
+      background: #FFF1F2;
+    }
+
+    .easter-egg-banner {
+      background: linear-gradient(135deg, #FEF3C7, #CCFBF1);
+      border: 1.5px solid #0D9488;
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      margin: 12px 0;
+      font-size: 13.5px;
+      color: var(--ink-900);
+    }
+
+    /* Bottom Sheet Modal */
+    .sheet-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.5);
+      backdrop-filter: blur(3px);
+      z-index: 60;
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+    }
+
+    .sheet-backdrop.open {
+      display: flex;
+    }
+
+    .sheet-panel {
+      width: 100%;
+      max-width: 680px;
+      max-height: 82vh;
+      background: #FFFFFF;
+      border-radius: 20px 20px 0 0;
+      padding: 16px 16px 24px;
+      overflow-y: auto;
+      animation: sheetSlideUp 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+      box-shadow: 0 -8px 30px rgba(15, 23, 42, 0.15);
+    }
+
+    @media (min-width: 680px) {
+      .sheet-backdrop {
+        align-items: center;
+        padding: 20px;
+      }
+      .sheet-panel {
+        border-radius: 20px;
+        max-height: 80vh;
+      }
+    }
+
+    .sheet-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border-soft);
+      margin-bottom: 12px;
+      position: sticky;
+      top: -16px;
+      background: #FFFFFF;
+      z-index: 5;
+      padding-top: 4px;
+    }
+
+    .sheet-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--ink-900);
+    }
+
+    .timeline-item {
+      border-left: 2px solid #CBD5E1;
+      padding-left: 12px;
+      margin-left: 6px;
+      padding-bottom: 14px;
+      position: relative;
+    }
+
+    .timeline-item::before {
+      content: "";
+      position: absolute;
+      left: -6px;
+      top: 4px;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--scrubs-blue);
+      border: 2px solid #FFFFFF;
+    }
+
+    .timeline-item.crisis::before {
+      background: var(--coral-red);
+    }
+
+    .badge-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .badge-box {
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-md);
+      padding: 10px;
+      background: #F8FAFC;
+    }
+
+    .badge-box.unlocked {
+      background: #F0FDFA;
+      border-color: #5EEAD4;
+    }
+
+    .badge-box.locked {
+      opacity: 0.58;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #0F172A;
+      color: #FFFFFF;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      z-index: 90;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s ease;
+      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.25);
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .btn-row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 10px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Sticky HUD (shown during gameplay & ending) -->
+    <div id="hudWrapper" class="hud-wrapper" style="display: none;">
+      <div id="hudCard" class="hud-card">
+        <div class="hud-top">
+          <div class="hud-identity">
+            <div id="ecgBadge" class="ecg-badge" title="心电监护状态">
+              <svg width="42" height="22" viewBox="0 0 60 24">
+                <polyline id="ecgPolyline" class="ecg-line" points="0,12 12,12 16,6 20,18 24,3 28,21 32,12 42,12 46,9 50,12 60,12" />
+              </svg>
+            </div>
+            <div class="hud-title-group">
+              <div class="hud-name-row">
+                <span id="hudName" class="hud-name">顾清晏</span>
+                <span id="hudAge" class="hud-age-pill">15岁</span>
+                <span id="overworkBadge" class="overwork-tag" style="display: none;">过劳预警</span>
+              </div>
+              <div id="hudRank" class="hud-rank">医学预备生 · 高中阶段</div>
+            </div>
+          </div>
+          <div class="hud-actions">
+            <button id="btnChart" class="icon-btn" title="个人电子病历" aria-label="个人电子病历">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+            </button>
+            <button id="btnBadges" class="icon-btn" title="徽章与结局图鉴" aria-label="徽章与结局图鉴">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/></svg>
+            </button>
+            <button id="btnSound" class="icon-btn" title="切换监护音效" aria-label="切换监护音效">
+              <svg id="soundOnIcon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+              <svg id="soundOffIcon" style="display:none;" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>
+            </button>
+            <button id="btnRestartTop" class="icon-btn" title="重新开始" aria-label="重新开始">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+            </button>
+          </div>
+        </div>
+        <div id="statsRow" class="stats-row"></div>
+      </div>
+    </div>
+
+    <!-- Main Dynamic Stage -->
+    <div id="mainStage" class="main-stage"></div>
+  </div>
+
+  <!-- Bottom Sheet Modal -->
+  <div id="sheetBackdrop" class="sheet-backdrop">
+    <div class="sheet-panel" role="dialog" aria-modal="true">
+      <div class="sheet-header">
+        <h3 id="sheetTitle" class="sheet-title">档案</h3>
+        <button id="btnCloseSheet" class="icon-btn" aria-label="关闭">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div id="sheetBody"></div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="toast"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // ==========================================
+      // 1. Web Audio Synthesizer (Zero External Files)
+      // ==========================================
+      let soundEnabled = true;
+      let audioCtx = null;
+
+      function ensureAudio() {
+        if (!soundEnabled) return null;
+        try {
+          if (!audioCtx) {
+            const Ctx = window.AudioContext || window.webkitAudioContext;
+            if (Ctx) audioCtx = new Ctx();
+          }
+          if (audioCtx && audioCtx.state === 'suspended') {
+            audioCtx.resume();
+          }
+          return audioCtx;
+        } catch (e) {
+          return null;
+        }
+      }
+
+      function playTone(type) {
+        const ctx = ensureAudio();
+        if (!ctx) return;
+        try {
+          const now = ctx.currentTime;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+
+          if (type === 'click') {
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(660, now);
+            osc.frequency.exponentialRampToValueAtTime(880, now + 0.05);
+            gain.gain.setValueAtTime(0.05, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
+            osc.start(now);
+            osc.stop(now + 0.065);
+          } else if (type === 'alert') {
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(520, now);
+            osc.frequency.setValueAtTime(390, now + 0.12);
+            gain.gain.setValueAtTime(0.09, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+            osc.start(now);
+            osc.stop(now + 0.29);
+          } else if (type === 'flatline') {
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(440, now);
+            gain.gain.setValueAtTime(0.11, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 1.1);
+            osc.start(now);
+            osc.stop(now + 1.12);
+          } else if (type === 'badge') {
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(587.33, now);
+            osc.frequency.setValueAtTime(880, now + 0.09);
+            gain.gain.setValueAtTime(0.07, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+            osc.start(now);
+            osc.stop(now + 0.26);
+          }
+        } catch (e) {}
+      }
+
+      // ==========================================
+      // 2. Game Data Definitions
+      // ==========================================
+      const STAT_META = [
+        { key: 'clinical', label: '临床', full: '临床技能', color: '#0284C7', max: 100 },
+        { key: 'research', label: '科研', full: '科研论文', color: '#6366F1', max: 100 },
+        { key: 'comm', label: '沟通', full: '医患沟通', color: '#0D9488', max: 100 },
+        { key: 'energy', label: '精力', full: '身心精力', color: '#10B981', max: 100 },
+        { key: 'network', label: '人脉', full: '积蓄人脉', color: '#D97706', max: 100 }
+      ];
+
+      const CHARACTERS = [
+        {
+          id: 'gu',
+          name: '顾清晏',
+          archetype: '医学世家 · 八年制冲刺派',
+          desc: '父母在三甲医院任职，从小熟悉医院生态与学术规范，但背负“必须进顶尖大三甲”的隐形期待。',
+          perk: '专属：规培期可请教家族前辈获取核心病种与高效文书避坑路线。',
+          stats: { clinical: 20, research: 25, comm: 20, energy: 60, network: 30 },
+          tags: ['医学世家', '临床耳濡目染']
+        },
+        {
+          id: 'lin',
+          name: '林疏桐',
+          archetype: '普通工薪 · 五年制苦读逆袭派',
+          desc: '毫无医疗背景，靠死磕厚如砖头的《系统解剖学》《病理学》拼出一条路，对规培现金流压力极为敏感。',
+          perk: '专属：本科可冲刺国家励志奖学金与技能竞赛；规培期可兼职医学翻译维持生计。',
+          stats: { clinical: 25, research: 20, comm: 20, energy: 65, network: 10 },
+          tags: ['寒门医学生', '抗压苦读']
+        },
+        {
+          id: 'zhou',
+          name: '周予怀',
+          archetype: '富裕家庭 · 科研转化与海外进修派',
+          desc: '家庭能兜底十年长周期培养成本与海外交流费用，但对基层抄病历与无休止医患扯皮容易失去耐心。',
+          perk: '专属：本科毕业无门槛申请海外深造；中年可顺畅跨界药企医学事务或器械研发。',
+          stats: { clinical: 15, research: 25, comm: 15, energy: 60, network: 35 },
+          tags: ['无忧试错', '国际视野']
+        },
+        {
+          id: 'chen',
+          name: '陈小满',
+          archetype: '县域家庭 · 基层全科与患者缘派',
+          desc: '踏实温暖、极度接地气，听得懂方言、能迅速安抚焦虑老人和家属，看重安稳与烟火气。',
+          perk: '专属：高考可报农村订单定向免费医学生；中年可用口碑与沟通化解重大投诉危机。',
+          stats: { clinical: 20, research: 10, comm: 30, energy: 75, network: 15 },
+          tags: ['天生患者缘', '烟火气医者']
+        }
+      ];
+
+      const BADGES_META = [
+        { id: '红烧肉阴影症候群', name: '红烧肉阴影症候群', desc: '局解课后与红烧肉面对面陷入沉默' },
+        { id: '1800元生存大师', name: '1800元生存大师', desc: '规培发补贴深夜加根火腿肠庆祝' },
+        { id: '高铁救人英雄', name: '高铁救人英雄', desc: '响应广播在旅途中完成惊险急救' },
+        { id: '热搜辟谣侠', name: '热搜辟谣侠', desc: '连夜写硬核科普击碎网红偏方谣言' },
+        { id: '把AI聊到沉默', name: '把AI聊到沉默', desc: '用3分钟专业拆解折服AI自诊患者' },
+        { id: '凌晨四点蓝屏见证者', name: '凌晨四点蓝屏见证者', desc: '经历过凌晨值班室晕厥或猝死极限时刻' },
+        { id: '百万粉丝医学UP主', name: '百万粉丝医学UP主', desc: '用科普视频与硬核笔记点亮全网健康认知' },
+        { id: '早搏警告依然续命', name: '早搏警告依然续命', desc: '在心率飙升的过劳警报下仍咬牙冲刺' }
+      ];
+
+      const ENDINGS_META = [
+        { id: 'sudden_death', name: '凌晨四点的值班室：心源性猝死', tier: '隐藏警钟结局', desc: '过劳倒下后仍未停下脚步，生命定格在值班室的黎明前。' },
+        { id: 'exile', name: '吊销执照与学术流放', tier: '职业红线结局', desc: '触碰学术造假或医疗回扣红线，亲手葬送了白大褂生涯。' },
+        { id: 'burnout', name: '耗竭病退的旁观者', tier: '过劳警示结局', desc: '长期超负荷运转彻底透支身体，被迫告别临床一线。' },
+        { id: 'master_surgeon', name: '无影灯下的定海神针（一代名医）', tier: '临床巅峰结局', desc: '以精湛医术与医者仁心，成为病人心中最后的防线。' },
+        { id: 'scientist', name: '医学科学家的殿堂', tier: '学术巅峰结局', desc: '从实验室到临床转化，在人类对抗疾病的版图上刻下名字。' },
+        { id: 'smart_med', name: '智慧医疗破局者', tier: '跨界先锋结局', desc: '用临床大数据与AI重构诊疗范式，引领未来医疗革新。' },
+        { id: 'media_star', name: '全网千万粉丝健康科普大V', tier: '新媒体顶流结局', desc: '脱下传统白大褂也能救人，你的科普帮千万人避开医疗误区。' },
+        { id: 'pharma_director', name: '跨国药企医学总监', tier: '医药研发结局', desc: '主导全球多中心创新药临床试验，用新药改写患者命运。' },
+        { id: 'global_aid', name: '无国界生命使者', tier: '国际救援结局', desc: '跨越山海与战火，把急救箱与医者仁心带到最需要的地方。' },
+        { id: 'industry_leader', name: '医疗健康产业领航人', tier: '产业领袖结局', desc: '创办专科诊所或掌舵创新药企，惠及更广泛的健康需求。' },
+        { id: 'gatekeeper', name: '街坊最信赖的守门人', tier: '基层大医结局', desc: '扎根社区与县域，用烟火气与专业守护一方百姓安康。' },
+        { id: 'balanced_life', name: '从容自洽的医界生活家', tier: '身心平衡结局', desc: '在治病救人与照顾自己之间找到温和而坚定的平衡。' },
+        { id: 'ordinary_doctor', name: '平凡的白衣同行者', tier: '普通坚守结局', desc: '没有惊天动地的头衔，却在平凡岗位上默默接诊了无数个日夜。' }
+      ];
+
+      // 12 Random Events (8 Classic + 4 Viral Hot-Search)
+      const RANDOM_EVENTS = [
+        {
+          id: 'ev_hongshaorou',
+          title: '【大体老师与第一顿红烧肉】',
+          category: '经典医学生日常',
+          isHot: false,
+          actPool: [1, 2],
+          body: '大二上完局部解剖学实验课，福尔马林的味道仿佛还留在指尖。全宿舍去食堂打饭，结果窗口今天主打色泽油亮的红烧肉，几个人面对餐盘陷入了诡异的沉默。',
+          choices: [
+            {
+              text: '深吸一口气，闭眼夹起一块：“不吃饱哪有力气背神经血管走向！”',
+              effects: { clinical: 5, energy: 5 },
+              badge: '红烧肉阴影症候群',
+              log: '克服局解阴影，解锁成就【红烧肉阴影症候群】。'
+            },
+            {
+              text: '默默去隔壁窗口换了碗清汤素面，顺便默写一遍臂丛神经分支',
+              effects: { research: 5, comm: 5 },
+              badge: '红烧肉阴影症候群',
+              log: '改吃素面平复心情，解锁成就【红烧肉阴影症候群】。'
+            }
+          ]
+        },
+        {
+          id: 'ev_newyear_mi',
+          title: '【除夕夜急诊的急性心梗】',
+          category: '经典医学生日常',
+          isHot: false,
+          actPool: [3, 4],
+          body: '大年三十晚上刚把热腾腾的饺子端上桌，手机突然响起——医院胸痛中心启动绿色通道，一位突发急性心梗的老人正在急救。',
+          choices: [
+            {
+              text: '放下筷子立刻打车冲回医院配合抢救，病人转危为安时窗外刚好升起烟花',
+              effects: { clinical: 10, energy: -10, charity: 1 },
+              log: '除夕夜坚守急诊绿色通道，守护了一条生命。'
+            },
+            {
+              text: '远程快速协助值班同事核对患者既往病历与过敏史，稳住后方流程',
+              effects: { comm: 5, network: 5 },
+              log: '高效协同值班团队完成除夕夜接诊衔接。'
+            }
+          ]
+        },
+        {
+          id: 'ev_tongue_photo',
+          title: '【亲戚发来的模糊舌苔照】',
+          category: '经典医学生日常',
+          isHot: false,
+          actPool: [2, 3, 4],
+          body: '凌晨两点，微信家族群突然连续弹出三条语音外加一张高糊局部舌苔照片：“大侄子/大侄女，快帮二姑看看这是不是大病？明天不用去医院挂号了吧？”',
+          choices: [
+            {
+              text: '耐心语音解释“单凭照片不能下诊断”，并列好三甲医院挂号科室清单',
+              effects: { comm: 10, energy: -5 },
+              log: '礼貌且专业地挡住了家族群“云问诊”风险。'
+            },
+            {
+              text: '装作已睡着，第二天早上发一句“二姑早，这情况建议线下查个血常规最稳妥”',
+              effects: { energy: 5, comm: 5 },
+              log: '机智保护睡眠的同时守住了医疗安全边界。'
+            }
+          ]
+        },
+        {
+          id: 'ev_1800_noodles',
+          title: '【规培补贴 1800 元的深夜泡面】',
+          category: '经典医学生日常',
+          isHot: false,
+          actPool: [3],
+          body: '发规培补贴的那天深夜，你和同门刚写完十份病程记录。你们在值班室各自泡了一桶红烧牛肉面，还奢侈地加了根玉米火腿肠庆祝，互相打气：“熬过这三年就好了。”',
+          choices: [
+            {
+              text: '把面汤喝得一滴不剩，趁热继续把明天早交班的PPT改完',
+              effects: { clinical: 5, network: 5, energy: -5 },
+              badge: '1800元生存大师',
+              log: '深夜值班室泡面加肠，解锁成就【1800元生存大师】。'
+            },
+            {
+              text: '吃完赶紧定好闹钟眯四十分钟，保住精力才能扛住明早查房',
+              effects: { energy: 10, network: 5 },
+              badge: '1800元生存大师',
+              log: '在苦中作乐中学会碎片化回血，解锁【1800元生存大师】。'
+            }
+          ]
+        },
+        {
+          id: 'ev_banner_complaint',
+          title: '【锦旗与投诉信同一天到来】',
+          category: '经典医学生日常',
+          isHot: false,
+          actPool: [4, 5],
+          body: '上午刚收到康复出院患者专程送来的烫金锦旗，下午医务科就打来电话：另一位普通感冒患者因为你坚持“不需要输抗生素”，投诉你“态度生硬、推诿开药”。',
+          choices: [
+            {
+              text: '认真写好情况说明，并亲自打电话向患者温和科普抗生素滥用风险',
+              effects: { comm: 10, energy: -5 },
+              log: '用专业与耐心化解了无理投诉，守住合理用药原则。'
+            },
+            {
+              text: '把锦旗照片存进手机相册安慰自己，按规范流程提交病历自证清白',
+              effects: { clinical: 5, energy: 5 },
+              log: '学会在赞誉与委屈之间迅速自我调节。'
+            }
+          ]
+        },
+        {
+          id: 'ev_nsfc_night',
+          title: '【国自然放榜之夜】',
+          category: '经典医学生日常',
+          isHot: false,
+          actPool: [4, 5],
+          body: '凌晨刷新科研申报系统，你在屏幕前紧盯了两分钟——终于看到“获批资助”四个字！你在办公室激动得差点打翻保温杯。',
+          choices: [
+            {
+              text: '立刻截图发给课题组群里一起熬夜改本子的战友，约好明天加餐',
+              effects: { research: 10, network: 10 },
+              log: '科研基金顺利获批，团队士气大振。'
+            },
+            {
+              text: '深呼一口气平复心跳，连夜建好实验经费预算与伦理审批推进表',
+              effects: { research: 12, energy: -5 },
+              log: '高效启动课题执行，科研履历再添重磅砝码。'
+            }
+          ]
+        },
+        {
+          id: 'ev_ai_ct',
+          title: '【AI 辅助阅片系统上线】',
+          category: '经典医学生日常',
+          isHot: false,
+          actPool: [4, 5],
+          body: '医院新上线了胸部CT智能辅助阅片系统，3秒钟就精准标出了所有微小结节。旁边的低年资住院医小声感叹：“以后还要我们人工一张张看片吗？”',
+          choices: [
+            {
+              text: '主动复核AI漏掉的磨玻璃影细节，把人工智能当成第二双眼睛',
+              effects: { clinical: 8, research: 8 },
+              log: '在人机协同中进一步打磨了影像判读基本功。'
+            },
+            {
+              text: '找信息科和算法工程师聊接口逻辑，思考临床真实世界研究课题',
+              effects: { research: 10, network: 5 },
+              log: '敏锐捕捉到医学与AI交叉的新研究方向。'
+            }
+          ]
+        },
+        {
+          id: 'ev_nicu_candy',
+          title: '【十年后门诊遇见的早产儿】',
+          category: '经典医学生日常',
+          isHot: false,
+          actPool: [5],
+          body: '门诊快下班时，一个小男孩背着书包跑进诊室。他妈妈红着眼眶说，十年前他在NICU里只有巴掌大，今天特意来给你送一颗大白兔奶糖。',
+          choices: [
+            {
+              text: '蹲下来摸摸孩子的头，把那颗大白兔奶糖郑重收进白大褂口袋',
+              effects: { energy: 15, comm: 10, charity: 1 },
+              log: '十年前救下的早产宝宝健康长大，瞬间治愈了所有疲惫。'
+            },
+            {
+              text: '顺便给孩子听诊检查了心肺发育情况，叮嘱平时多运动少挑食',
+              effects: { clinical: 5, comm: 10, energy: 10 },
+              log: '在温暖重逢中依然保持医者的细心叮嘱。'
+            }
+          ]
+        },
+        {
+          id: 'ev_er_livestream',
+          title: '【锦旗“藏刀”惊魂夜】',
+          category: '爆款热搜名场面',
+          isHot: true,
+          actPool: [2, 3, 4],
+          body: '门诊刚送走最后一位病人，一名情绪偏执的曾诊患者突然捧着一面卷起来的锦旗走进诊室说要“致谢”。你敏锐地察觉到锦旗卷轴沉得异常——展开瞬间，里面赫然藏着一把长刀！',
+          choices: [
+            {
+              text: '临危不乱，迅速拉开安全距离并按下诊室一键报警，配合安保冷静控场',
+              effects: { clinical: 10, comm: 10 },
+              addTag: '热搜冷静医者',
+              log: '识破“锦旗藏刀”危机并冷静联动安保化险为夷，获赞【热搜冷静医者】。'
+            },
+            {
+              text: '安全处置后，配合医院保卫处复盘接诊安全动线并安抚受惊吓的年轻同事',
+              effects: { comm: 15, network: 10 },
+              log: '推动科室完善诊室安检与应急预案，护住了全科医护的安全底线。'
+            }
+          ]
+        },
+        {
+          id: 'ev_ai_challenge',
+          title: '【“AI 自诊”带着十页大模型报告来踢馆】',
+          category: '爆款热搜名场面',
+          isHot: true,
+          actPool: [3, 4, 5],
+          body: '患者把手机打印的 10 页 AI 诊断报告拍在诊桌上：“AI 说我这是罕见病，你开这么多基础检查是不是想多赚我钱？”',
+          choices: [
+            {
+              text: '用 3 分钟耐心拆解 AI 的医学幻觉与指南依据，彻底折服患者',
+              effects: { comm: 15, clinical: 5 },
+              badge: '把AI聊到沉默',
+              addTag: '把AI聊到沉默',
+              log: '凭扎实临床逻辑化解AI误诊质疑，解锁【把AI聊到沉默】。'
+            },
+            {
+              text: '礼貌微笑：“那您也可以让 AI 给您签手术同意书和开处方”',
+              effects: { energy: 5, comm: -5 },
+              log: '一句灵魂反问让诊室瞬间安静，保住了自己的好心情。'
+            }
+          ]
+        },
+        {
+          id: 'ev_train_rescue',
+          title: '【高铁广播：“请问车上有医生吗？”】',
+          category: '爆款热搜名场面',
+          isHot: true,
+          actPool: [3, 4, 5],
+          body: '难得休假坐高铁出行，车厢突然响起急促广播寻找医务人员，前方车厢一位乘客突发呼吸困难伴面色苍白晕厥！',
+          choices: [
+            {
+              text: '毫不犹豫冲上前，用列车急救箱与现场条件完成惊险施救，全网刷屏点赞',
+              effects: { clinical: 15, comm: 15, charity: 1 },
+              badge: '高铁救人英雄',
+              addTag: '高铁救人英雄',
+              log: '高铁惊险施救转危为安，获誉【高铁救人英雄】。'
+            },
+            {
+              text: '默默评估已有专业人员到场后，在旁协助维持通风与隐私',
+              effects: { energy: 5 },
+              log: '协助乘务员疏散围观乘客，保证急救空间通畅。'
+            }
+          ]
+        },
+        {
+          id: 'ev_folk_remedy',
+          title: '【“网红偏方”喝出集体急性肝损伤】',
+          category: '爆款热搜名场面',
+          isHot: true,
+          actPool: [4, 5],
+          body: '某千万粉丝带货博主鼓吹“生吞鱼胆/祖传秘方排毒”，结果一群粉丝集体喝进急诊抢救室，舆论瞬间炸锅。',
+          choices: [
+            {
+              text: '连夜写出硬核医学辟谣长文冲上全网热搜',
+              effects: { comm: 15, network: 10 },
+              badge: '热搜辟谣侠',
+              addTag: '热搜辟谣侠',
+              log: '硬核辟谣长文救下无数潜在受害者，解锁【热搜辟谣侠】。'
+            },
+            {
+              text: '埋头抢救患者并第一时间上报不良反应监测中心',
+              effects: { clinical: 15, energy: -10 },
+              log: '全力投入中毒患者救治并完成公共卫生上报。'
+            }
+          ]
+        },
+        {
+          id: 'ev_vlog_boom',
+          title: '【解剖笔记 Vlog 一夜爆红】',
+          category: '新媒体跨界日常',
+          isHot: true,
+          actPool: [2, 3],
+          body: '你随手发在社交平台的一条《医学生期末周通宵背诵实录》配合手绘解剖图笔记，一夜之间播放量突破百万！好几家 MCN 机构立刻发私信邀你签约带货。',
+          choices: [
+            {
+              text: '拒绝无良带货，坚持只做硬核医学学习与健康科普',
+              effects: { comm: 15, network: 10 },
+              badge: '百万粉丝医学UP主',
+              addTag: '科普新星',
+              log: '守住医学科普初心收获大批铁粉，解锁【百万粉丝医学UP主】。'
+            },
+            {
+              text: '熬夜日更剪片追热点冲流量，先把粉丝量做起来再说',
+              effects: { network: 20, energy: -18 },
+              badge: '百万粉丝医学UP主',
+              addTag: '科普新星',
+              log: '爆肝日更冲上流量风口，粉丝暴涨但精力大幅透支。'
+            }
+          ]
+        },
+        {
+          id: 'ev_scam_attack',
+          title: '【被“神医带货商”水军围攻】',
+          category: '爆款热搜名场面',
+          isHot: true,
+          actPool: [3, 4, 5],
+          body: '你发长文拆穿某款天价“量子抗癌保健品”的骗局，结果第二天评论区涌入上千条水军私信辱骂，甚至有人把伪造的“律师函”私信发到你账号后台！',
+          choices: [
+            {
+              text: '连夜整理临床指南与药监局批文证据硬刚到底，引发全网声援',
+              effects: { comm: 15, network: 15, energy: -10, charity: 1 },
+              log: '有理有据正面硬刚假药水军，赢得官方媒体与网友力挺。'
+            },
+            {
+              text: '联合几位三甲医院同行共同发声联名科普，稳妥形成合力',
+              effects: { research: 10, comm: 10, network: 10 },
+              log: '与同行联名科普击退水军围攻，行业影响力大增。'
+            }
+          ]
+        },
+        {
+          id: 'ev_palpitation',
+          title: '【连轴熬夜后的频发早搏警报】',
+          category: '过劳极限危机',
+          isHot: false,
+          actPool: [3, 4, 5],
+          body: '连续 36 小时没合眼，凌晨坐在电脑前写病历或剪视频时，胸口突然一阵剧烈心悸！手腕上的智能手表弹出刺眼提醒：“心率 142 次/分 · 疑似室性早搏”。',
+          choices: [
+            {
+              text: '“就剩最后一点收尾了，灌杯黑咖啡顶过去！”（高风险冲刺）',
+              effects: { clinical: 12, research: 12, energy: -25 },
+              badge: '早搏警告依然续命',
+              log: '无视早搏警报强行喝咖啡续命冲刺，身体逼近极限阈值！'
+            },
+            {
+              text: '立刻停下手头工作去急诊查心电图，找同事顶班强制休息',
+              effects: { energy: 15, network: -5 },
+              log: '果断听从身体警报及时就医休息，避开了一次恶性心律失常风险。'
+            }
+          ]
+        },
+        {
+          id: 'ev_forensic_case',
+          title: '【跨科室医疗纠纷独立鉴定】',
+          category: '多元执业日常',
+          isHot: false,
+          actPool: [4, 5],
+          body: '医调委与法院邀请你作为独立第三方医学专家，对一起争议极大的手术并发症案件出具专业鉴定意见，患者家属和涉事医院都在盯着你的结论。',
+          choices: [
+            {
+              text: '逐帧核对手术录像与诊疗指南，顶住压力写出客观公正的鉴定报告',
+              effects: { clinical: 10, comm: 10 },
+              addTag: '医者仁心',
+              log: '以客观严谨的医学逻辑还原事实真相，赢得双方尊重。'
+            },
+            {
+              text: '顺势系统考取医疗损害司法鉴定资质，开辟“临床+法律”复合专家路径',
+              effects: { network: 15, research: 8 },
+              log: '拓展出医学与法律交叉的稀缺专业视野。'
+            }
+          ]
+        }
+      ];
+
+      // ==========================================
+      // 3. Game State
+      // ==========================================
+      let state = null;
+      let selectedCharId = 'gu';
+      let persisted = loadPersisted();
+
+      function loadPersisted() {
+        try {
+          const raw = localStorage.getItem('med_life_sim_v1');
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            return {
+              badges: Array.isArray(parsed.badges) ? parsed.badges : [],
+              endings: Array.isArray(parsed.endings) ? parsed.endings : []
+            };
+          }
+        } catch (e) {}
+        return { badges: [], endings: [] };
+      }
+
+      function savePersisted() {
+        try {
+          localStorage.setItem('med_life_sim_v1', JSON.stringify(persisted));
+        } catch (e) {}
+      }
+
+      function unlockBadge(badgeId) {
+        if (!badgeId) return;
+        if (!state.runBadges.includes(badgeId)) {
+          state.runBadges.push(badgeId);
+        }
+        if (!persisted.badges.includes(badgeId)) {
+          persisted.badges.push(badgeId);
+          savePersisted();
+          playTone('badge');
+          showToast('解锁趣味徽章：' + badgeId);
+        }
+      }
+
+      function unlockEnding(endingId) {
+        if (!persisted.endings.includes(endingId)) {
+          persisted.endings.push(endingId);
+          savePersisted();
+        }
+      }
+
+      function showToast(msg) {
+        const el = document.getElementById('toast');
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(el._timer);
+        el._timer = setTimeout(() => el.classList.remove('show'), 2600);
+      }
+
+      // ==========================================
+      // 4. Story Nodes Builder (5 Acts, 10 Nodes)
+      // ==========================================
+      function getNodeConfig(nodeNum) {
+        const s = state.stats;
+        const c = state.char;
+        const tags = state.tags;
+
+        if (nodeNum === 1) {
+          return {
+            act: '第一幕 · 选科门槛与白大褂起点',
+            age: 15,
+            title: '高一选科分水岭',
+            body: '班主任在黑板上写下“劝人学医，天打雷劈”的调侃，随后语气严肃地提醒全班：“临床医学几乎全系强绑定物理+化学+生物，选错组合直接失去报考资格。”',
+            choices: [
+              {
+                text: '物化生（硬核全理组合，直面最卷考场）',
+                effects: { clinical: 10, research: 10, energy: -5 },
+                addTag: '全理底色',
+                log: '15岁选定物化生硬核全理组合，打下医学报考地基。'
+              },
+              {
+                text: '物化政 / 物化地（保住医学资格，兼顾文理思维与休息）',
+                effects: { comm: 10, clinical: 5 },
+                log: '15岁选择物化政/物化地组合，在保资格的同时保留了人文表达空间。'
+              }
+            ]
+          };
+        }
+
+        if (nodeNum === 2) {
+          const choices = [
+            {
+              text: '死磕顶尖医学院八年制本博连读（一步到位拿 MD 学位）',
+              effects: { research: 15, network: 10, energy: -10 },
+              addTag: '名校八年制',
+              exclusiveLabel: c.id === 'gu' ? '顾清晏优先冲刺' : null,
+              log: '18岁考入顶尖医学院八年制本博连读，踏上高强度医学快车道。'
+            },
+            {
+              text: '报考实力强劲的五年制临床医学（性价比最高，稳扎稳打）',
+              effects: { clinical: 15, network: 5 },
+              log: '18岁考入五年制临床医学专业，开启厚重的医学本科生涯。'
+            },
+            {
+              text: '稳妥选择地方医学院临床医学（先上车，日后再考研冲名校）',
+              effects: { energy: 5, comm: 10 },
+              log: '18岁稳妥进入地方医学院临床医学，积蓄力量等待未来突破。'
+            }
+          ];
+          if (c.id === 'chen') {
+            choices.push({
+              text: '报考农村订单定向免费医学生（免学费补助、毕业包编制）',
+              effects: { network: 15, energy: 10 },
+              addTag: '基层守望',
+              exclusiveLabel: '陈小满专属',
+              log: '18岁签约农村订单定向免费医学生，卸下学费重担。'
+            });
+          }
+          return {
+            act: '第一幕 · 选科门槛与白大褂起点',
+            age: 18,
+            title: '高考志愿填报夜',
+            body: '高考分数出炉，父母看着桌面上一排写着“8年到11年培养周期”的临床医学招生简章直发愁。你将如何敲定这身白大褂的起点？',
+            choices
+          };
+        }
+
+        if (nodeNum === 3) {
+          const choices = [
+            {
+              text: '泡在技能中心练缝合打结、跟着师兄师姐值急诊夜班',
+              effects: { clinical: 15, energy: -10 },
+              log: '大三期间苦练临床操作与急诊跟班，手感日益扎实。'
+            },
+            {
+              text: '进基础实验室养细胞、跑 Western Blot、写综述冲 SCI',
+              effects: { research: 15, energy: -10 },
+              log: '大三扎根实验室做实验写综述，科研敏感度迅速提升。'
+            },
+            {
+              text: '参加志愿义诊、健康科普社团，磨练沟通与表达',
+              effects: { comm: 15, network: 10, charity: 1 },
+              log: '积极参与公益义诊与医学科普，赢得患者与社团认可。'
+            },
+            {
+              text: '用镜头记录医学生日常，在 B站/小红书开启医学科普自媒体账号',
+              effects: { comm: 15, network: 12, energy: -8 },
+              addTag: '校园科普UP主',
+              log: '大三试水医学自媒体拍解剖笔记与备考Vlog，攒下第一批粉丝与传播经验。'
+            }
+          ];
+          if (c.id === 'lin') {
+            choices.push({
+              text: '冲刺国家励志奖学金 + 全国大学生临床技能竞赛',
+              effects: { clinical: 15, network: 10 },
+              exclusiveLabel: '林疏桐专属',
+              log: '斩获国家励志奖学金与技能竞赛奖项，缓解经济压力并攒下硬核履历。'
+            });
+          }
+          return {
+            act: '第二幕 · 医学院炼狱与考研分水岭',
+            age: 20,
+            title: '大三“蓝色生死恋”与分流',
+            body: '面对厚如砖头的《生理学》《病理学》《内科学》《外科学》蓝色封皮教材，以及第一次走进解剖室面对大体老师的震撼，你把课余精力投向哪里？',
+            choices
+          };
+        }
+
+        if (nodeNum === 4) {
+          const canAbroad = s.network >= 25 || c.id === 'zhou';
+          const lowPrep = (s.research + s.clinical) < 50;
+          const choices = [
+            {
+              text: '考取/直升临床专业型硕士（四证合一，直接开启 3 年规培）',
+              effects: { clinical: 15, energy: lowPrep ? -15 : 0 },
+              setRoute: 'clinical',
+              subNote: lowPrep ? '基础略薄弱，高压备考消耗精力 -15' : '顺利进入临床一线训练',
+              log: '23岁进入临床专硕并轨规培，正式踏入医院一线。'
+            },
+            {
+              text: '考取/直升学术型硕士（专攻实验与高分 SCI 冲击博士）',
+              effects: { research: 15, energy: -10 },
+              setRoute: 'research',
+              log: '23岁选择学术型研究生路线，一头扎进实验室与论文。'
+            },
+            {
+              text: '申请海外名校临床/公共卫生或医学科研深造（消耗积蓄人脉 20）',
+              effects: { network: -20, research: 15, comm: 10 },
+              setRoute: 'research',
+              disabled: !canAbroad,
+              reqText: canAbroad ? (c.id === 'zhou' ? '周予怀专属免门槛' : '已达标：人脉 ≥ 25') : '需 积蓄人脉 ≥ 25',
+              exclusiveLabel: c.id === 'zhou' ? '周予怀专属' : null,
+              log: '23岁赴海外名校医学深造，拓宽了国际学术与临床视野。'
+            },
+            {
+              text: '考编进入县级/社区医院或疾控中心直接工作',
+              effects: { energy: 15, network: 10 },
+              addTag: '体制内安稳',
+              setRoute: 'grassroots',
+              log: '23岁考入基层医疗卫生体系，收获了难得的稳定节奏。'
+            },
+            {
+              text: '毕业直接全职创业做医学自媒体 / 健康科普博主（不进医院卷规培）',
+              effects: { comm: 15, network: 15, energy: -5 },
+              addTag: '医学自媒体人',
+              setRoute: 'media',
+              log: '23岁放弃传统规培路线，直接全职投身医学新媒体与健康科普赛道。'
+            },
+            {
+              text: '跨界入职跨国药企/CRO，从事临床试验监查（CRA）与医学事务',
+              effects: { network: 15, research: 10, energy: 5 },
+              addTag: '医药研发新兵',
+              setRoute: 'pharma',
+              log: '23岁跨界进入医药研发企业，跳出医院夜班体系开启商业医学之路。'
+            }
+          ];
+          return {
+            act: '第二幕 · 医学院炼狱与考研分水岭',
+            age: 23,
+            title: '本科毕业十字路口',
+            body: '五年制迎来残酷的考研/就业大考（八年制也同步进入二级学科科研与临床分流）。站在象牙塔出口，你的下一步怎么走？',
+            choices
+          };
+        }
+
+        if (nodeNum === 5) {
+          if (state.route === 'research') {
+            return {
+              act: '第三幕 · 规培地狱与同龄人落差',
+              age: 25,
+              title: '实验室至暗时刻',
+              body: '养了半年的实验鼠全部意外染病，课题进度一夜归零，导师还在组会上催着发论文才能按期毕业。',
+              choices: [
+                {
+                  text: '推倒重来重新造模，死磕到底不妥协',
+                  effects: { research: 15, energy: -15 },
+                  addTag: '学术坚守',
+                  log: '25岁在实验归零后咬牙重头再来，炼出极强的学术韧性。'
+                },
+                {
+                  text: '换个纯生信挖掘/Meta 分析水一篇先保毕业',
+                  effects: { research: 5, network: 5 },
+                  log: '25岁灵活转向生信与Meta分析，优先确保顺利毕业。'
+                }
+              ]
+            };
+          } else if (state.route === 'media') {
+            return {
+              act: '第三幕 · 规培地狱与同龄人落差',
+              age: 25,
+              title: '全职医学博主的流量与初心',
+              body: '全职做医学自媒体两年，同学们在医院值夜班，而你每天对着提词器和剪辑软件熬到凌晨两点。某网红零食品牌开出 5 万一条的夸大宣传软广。',
+              choices: [
+                {
+                  text: '严守医学底线拒接智商税广告，熬夜打磨《三分钟看懂体检报告》爆款系列',
+                  effects: { comm: 15, research: 10, energy: -18 },
+                  badge: '百万粉丝医学UP主',
+                  addTag: '科普新星',
+                  log: '25岁守住医学科普底线熬夜打磨硬核内容，账号口碑一飞冲天。'
+                },
+                {
+                  text: '接下几单合规健康产品广告，先稳住工作室房租与团队现金流',
+                  effects: { network: 20, energy: -5 },
+                  log: '25岁摸索出健康科普的商业闭环，经济上早早超越了规培同学。'
+                },
+                {
+                  text: '觉得纯做流量缺乏临床底气，咬牙考研回炉三甲医院边读专硕边做科普',
+                  effects: { clinical: 12, energy: -15 },
+                  setRoute: 'clinical',
+                  log: '25岁决定重返医学院考取专硕，用一线临床背书加固科普深度。'
+                }
+              ]
+            };
+          } else if (state.route === 'pharma') {
+            return {
+              act: '第三幕 · 规培地狱与同龄人落差',
+              age: 25,
+              title: '临床试验的暗夜推进',
+              body: '你负责的肿瘤三期临床试验入组进度卡壳，跨国总部的催命邮件一封接一封，这周还要连续飞三座城市拜访三甲医院主要研究者（PI）。',
+              choices: [
+                {
+                  text: '扎进各家医院 GCP 机构死磕方案细节，把所有数据核查做到零缺陷',
+                  effects: { research: 15, network: 10, energy: -15 },
+                  addTag: '学术坚守',
+                  log: '25岁以极高的临床试验质量控制水准获得总部嘉奖。'
+                },
+                {
+                  text: '发挥医患与学术沟通特长，迅速与各大三甲主任打成一片拓展资源网',
+                  effects: { comm: 15, network: 15, energy: -10 },
+                  log: '25岁打通核心医院专家网络，成为药企医学部的核心骨干。'
+                }
+              ]
+            };
+          } else if (state.route === 'grassroots') {
+            return {
+              act: '第三幕 · 规培地狱与同龄人落差',
+              age: 25,
+              title: '基层诊室的落差感',
+              body: '每天面对大量慢性病随访和琐碎公文，深夜刷朋友圈看到大三甲同学发出的手术台照片，你心里五味杂陈。',
+              choices: [
+                {
+                  text: '沉下心扎根基层，成为周边街坊最信任的“健康守门人”',
+                  effects: { comm: 15, energy: 5, charity: 1 },
+                  log: '25岁沉淀下来深耕基层全科，街坊邻居有小病大病都先找你。'
+                },
+                {
+                  text: '不甘平庸，脱产考研冲刺大三甲专科',
+                  effects: { clinical: 10, network: -10 },
+                  setRoute: 'clinical',
+                  log: '25岁辞去安稳工作脱产考研，重返大三甲临床一线搏杀。'
+                }
+              ]
+            };
+          } else {
+            const choices = [
+              {
+                text: '咬牙在手术台和急诊室泡着，把每一个病例吃透',
+                effects: { clinical: 15, energy: -15 },
+                addTag: '临床硬功',
+                log: '25岁在无数个急诊夜班和手术台上死磕，练就一身临床硬功。'
+              },
+              {
+                text: '摸清科室运转规律，把重心放在混熟人脉和准备考博刷文章',
+                effects: { research: 10, network: 10 },
+                log: '25岁在繁重临床中精准规划考博与论文，稳步积累资源。'
+              },
+              {
+                text: '主动包揽高难度急诊夜班与连台手术，72小时连轴冲刺经验值（高耗能）',
+                effects: { clinical: 22, energy: -25 },
+                addTag: '临床硬功',
+                log: '25岁疯狂透支体力连轴上台，临床手感暴涨但精力亮起红灯！'
+              }
+            ];
+            if (c.id === 'gu') {
+              choices.push({
+                text: '请教家族前辈梳理核心病种与高效文书模板',
+                effects: { clinical: 10, energy: 5 },
+                exclusiveLabel: '顾清晏专属',
+                log: '25岁得家族前辈点拨，大幅减少无意义内耗。'
+              });
+            }
+            if (c.id === 'lin') {
+              choices.push({
+                text: '下夜班兼职做医学文献翻译补贴房租',
+                effects: { network: 15, energy: -10 },
+                exclusiveLabel: '林疏桐专属',
+                log: '25岁靠医学翻译扛过规培现金流寒冬，靠自己站稳脚跟。'
+              });
+            }
+            return {
+              act: '第三幕 · 规培地狱与同龄人落差',
+              age: 25,
+              title: '规培地狱的残酷洗礼',
+              body: '凌晨三点刚收完三个急诊重患，白天还要写完十几份病程记录，月底规培补贴到手却连市中心合租房租都交不起。',
+              choices
+            };
+          }
+        }
+
+        if (nodeNum === 6) {
+          return {
+            act: '第三幕 · 规培地狱与同龄人落差',
+            age: 28,
+            title: '晚婚、买房与同龄人落差危机',
+            body: '高中同学大多已经工作五六年买房生子，而你刚规培出站或还在读博。相亲对象委婉嫌弃：“医生太忙不顾家、前期收入又低。”',
+            choices: [
+              {
+                text: '屏蔽外界比较，咬牙去顶尖医院专科进修或做临床博后',
+                effects: { clinical: 10, research: 10, energy: -10 },
+                log: '28岁屏蔽外界杂音，继续向顶尖临床与科研高地冲刺。'
+              },
+              {
+                text: '和同样在医院打拼的同行/护士战友互相取暖，组建双医护同盟',
+                effects: { energy: 15, network: 10 },
+                addTag: '白衣战友',
+                log: '28岁与理解值班节奏的白衣战友携手成家，内心多了坚实依靠。'
+              },
+              {
+                text: '实在扛不住经济与家庭压力，离开临床转去三甲体检中心或医药企业',
+                effects: { energy: 20, network: 15 },
+                setRoute: 'pharma',
+                log: '28岁理性止损告别高频夜班，转向体检中心/医药企业发展。'
+              },
+              {
+                text: '报名加入国家援外医疗队 / 无国界医生（MSF），赴海外一线医疗救援',
+                effects: { clinical: 15, comm: 15, energy: -15, charity: 2 },
+                addTag: '援外医疗先锋',
+                log: '28岁背起急救箱奔赴海外艰苦地区行医，在极端环境下淬炼医术与仁心。'
+              },
+              {
+                text: '全面发力个人医学科普自媒体矩阵，探索“专业背书+知识付费”副业',
+                effects: { comm: 15, network: 15, energy: -10 },
+                addTag: '科普新星',
+                log: '28岁把临床/科研积累转化为通俗易懂的科普内容，打开全新收入来源。'
+              }
+            ]
+          };
+        }
+
+        if (nodeNum === 7) {
+          const canBreakthrough = s.research >= 45 || s.clinical >= 50 || c.id === 'zhou';
+          return {
+            act: '第四幕 · 晋升卡脖子、伦理红线与家庭边界',
+            age: 34,
+            title: '晋升副高与职业红线考验',
+            body: '晋升副主任医师卡在“必须 2 篇高分 SCI + 省部级课题”上，学术中介发来私信暗示可以“代写/P图润色”；同时医药代表把装有“学术赞助费”的信封推到你桌角，暗示多开几盒高价自费耗材。',
+            choices: [
+              {
+                text: '严词拒绝！守住《希波克拉底誓言》与科研诚信底线',
+                effects: { network: -10, comm: 10, charity: 1 },
+                addTag: '医者仁心',
+                log: '34岁坚决拒绝学术造假与医疗回扣，守住白大褂的清白。'
+              },
+              {
+                text: '动摇妥协：收下“赞助费”并花钱找中介润色造假数据',
+                effects: { network: 25, energy: -15 },
+                addTag: '学术污点',
+                log: '34岁在晋升与金钱诱惑前失守，埋下了巨大的职业隐患。'
+              },
+              {
+                text: c.id === 'zhou'
+                  ? '转战跨国药企医学事务（MSL）/ 医疗器械研发总监或主导临床大数据'
+                  : '跨界破局：主导医院“AI 辅助诊断 / 临床大数据队列”',
+                effects: { research: 15, network: 15 },
+                addTag: '智慧医疗先驱',
+                disabled: !canBreakthrough,
+                reqText: canBreakthrough ? (c.id === 'zhou' ? '周予怀专属破局' : '已达标：科研≥45或临床≥50') : '需 科研≥45 或 临床≥50',
+                exclusiveLabel: c.id === 'zhou' ? '周予怀专属' : null,
+                log: '34岁开辟智慧医疗与临床大数据新赛道，成功实现跨界破局。'
+              },
+              {
+                text: '全面升级医学科普工作室 / 孵化全网健康 MCN，用影响力反哺健康教育',
+                effects: { comm: 15, network: 15, energy: -10 },
+                addTag: '科普顶流预备',
+                log: '34岁打造出极具公信力的健康科普IP，单条辟谣视频全网播放破千万。'
+              }
+            ]
+          };
+        }
+
+        if (nodeNum === 8) {
+          const choices = [
+            {
+              text: '拜托家人先送孩子去急诊，自己穿上铅衣/刷手上台救人，事后加倍补偿家人',
+              effects: { clinical: 15, comm: 10, energy: -15 },
+              log: '39岁在家人支持下第一时间冲上手术台，保住了危重患者的生命。'
+            },
+            {
+              text: '协调二线同事顶上，严格控制自己的手术排班，把更多周末留给家庭',
+              effects: { energy: 15, network: -5 },
+              log: '39岁学会建立健康的工作与家庭边界，守住了家人的陪伴。'
+            },
+            {
+              text: '彻底压缩睡眠：连夜手术抢救 + 通宵赶课题结题 + 凌晨回复患者咨询（极限透支）',
+              effects: { clinical: 18, research: 18, energy: -30 },
+              log: '39岁把身体当成永动机极限压榨，事业数据暴涨但心脏负荷已达危险边缘！'
+            }
+          ];
+          if (c.id === 'chen') {
+            choices.push({
+              text: '用多年攒下的口碑与真诚沟通，既妥善安抚患者家属协调救治，又第一时间赶回家照顾孩子',
+              effects: { comm: 15, energy: 5 },
+              exclusiveLabel: '陈小满专属',
+              log: '39岁凭借极佳口碑与沟通力，在两难之中实现了难得的双全。'
+            });
+          }
+          return {
+            act: '第四幕 · 晋升卡脖子、伦理红线与家庭边界',
+            age: 39,
+            title: '无影灯与家庭的拉扯',
+            body: '孩子高烧 39 度在家里哭着找你，而急诊室刚送来一位主动脉夹层/大出血患者，全院只有你能主刀或拍板。手机在白大褂兜里震个不停。',
+            choices
+          };
+        }
+
+        if (nodeNum === 9) {
+          const hasStain = tags.includes('学术污点') || tags.includes('医疗隐患');
+          const canDirector = (s.clinical >= 65 || s.research >= 65) && !hasStain;
+          const canStartup = s.network >= 45 && (tags.includes('智慧医疗先驱') || tags.includes('医学世家'));
+          const canPopular = s.comm >= 60 && !hasStain;
+          const doublePartner = tags.includes('白衣战友');
+
+          return {
+            act: '第五幕 · 医界定型与55岁白大褂传承',
+            age: 46,
+            title: '事业定型与第二曲线',
+            body: '行医二十余载，体能不再像二十多岁那样能连轴熬夜。站在中年巅峰与转折点，你为自己的下半场选择哪条赛道？',
+            choices: [
+              {
+                text: '名医/科主任/博导线：登顶三甲医院核心科室主任或国家级学会委员',
+                effects: { clinical: 10, research: 10 },
+                disabled: !canDirector,
+                reqText: canDirector ? '已达标' : '需 临床≥65 或 科研≥65 且无污点',
+                log: '46岁出任三甲医院核心科室主任/博导，成为学科带头人。'
+              },
+              {
+                text: '医健创业/高管线：创办高端专科诊所或担任创新药企首席医学官',
+                effects: { network: doublePartner ? 20 : 10, energy: 5 },
+                disabled: !canStartup,
+                reqText: canStartup ? (doublePartner ? '白衣战友加成翻倍' : '已达标') : '需 人脉≥45 且具先驱/世家标签',
+                log: '46岁成功创办专科诊所或出任药企首席医学官，开启产业新篇。'
+              },
+              {
+                text: '基层大医/科普名家：打造全网千万粉丝健康科普账号或社区名医工作室',
+                effects: { comm: 10, network: 10 },
+                disabled: !canPopular,
+                reqText: canPopular ? '已达标' : '需 沟通≥60 且无污点',
+                log: '46岁成为深受信赖的科普名家与社区名医，让医学常识飞入寻常百姓家。'
+              },
+              {
+                text: '跨国药企 / 医药研发掌舵人：出任全球临床研发医学总监，主导新药上市',
+                effects: { research: 12, network: 15 },
+                disabled: !(s.research >= 45 || state.route === 'pharma'),
+                reqText: (s.research >= 45 || state.route === 'pharma') ? '已达标' : '需 科研≥45 或 药企路线',
+                addTag: '医药研发总监',
+                log: '46岁出任跨国药企临床研发医学总监，用创新药物惠及万千患者。'
+              },
+              {
+                text: '国际援外 / 人道主义医疗线：担任国家援外医疗队或国际救援总协调官',
+                effects: { clinical: 10, comm: 10, charity: 2 },
+                disabled: !(tags.includes('援外医疗先锋') || (s.clinical >= 55 && s.comm >= 55)),
+                reqText: (tags.includes('援外医疗先锋') || (s.clinical >= 55 && s.comm >= 55)) ? '已达标' : '需 援外先锋标签 或 临床&沟通≥55',
+                addTag: '国际救援领袖',
+                log: '46岁带领医疗救援队跨越国界，成为受人敬仰的生命使者。'
+              },
+              {
+                text: '退居二线 / 疗愈生活：告别急诊夜班，去疗养院、高校校医院或开一家安静的药膳茶馆',
+                effects: { energy: 25 },
+                log: '46岁主动告别高强度一线，在温和的医疗岗位与生活中重获宁静。'
+              }
+            ]
+          };
+        }
+
+        if (nodeNum === 10) {
+          return {
+            act: '第五幕 · 医界定型与55岁白大褂传承',
+            age: 55,
+            title: '退休与传承抉择',
+            body: '脱下穿了三十年的白大褂前夕，办公室抽屉里整整齐齐放着患者送来的锦旗、泛黄的手术记录本，还有当年那本翻烂的《系统解剖学》。',
+            choices: [
+              {
+                text: '彻底退休，带着健康的身体去看看祖国大好河山',
+                effects: { energy: 10 },
+                log: '55岁潇洒挂袍退休，去弥补那些年欠自己的风景。'
+              },
+              {
+                text: '返聘坐专家门诊（每周两次），专门给外地赶来的疑难患者看病',
+                effects: { clinical: 5, charity: 1 },
+                log: '55岁选择每周两次专家门诊返聘，继续为疑难患者兜底。'
+              },
+              {
+                text: '投身偏远地区义诊与青年住院医带教，把“有时去治愈，常常去帮助，总是去安慰”传下去',
+                effects: { comm: 5, charity: 1 },
+                log: '55岁投身偏远义诊与青年医师带教，传递医学人文微光。'
+              }
+            ]
+          };
+        }
+
+        return null;
+      }
+
+      // ==========================================
+      // 5. Dynamic Rank & Ending Evaluation
+      // ==========================================
+      function getCurrentRank() {
+        const age = state.age;
+        if (age < 18) return '高中生 · 医学预备役';
+        if (age < 23) return '医学院校 · 本科医学生';
+        if (age < 28) {
+          if (state.route === 'research') return '硕博研究生 · 实验室攻坚期';
+          if (state.route === 'grassroots') return '基层全科医师 · 守门起步';
+          if (state.route === 'media') return '全职医学科普自媒体博主';
+          if (state.route === 'pharma') return '医药企业 · 临床试验/医学专员';
+          return '住院医师规范化培训（规培生）';
+        }
+        if (state.route === 'media') return age < 34 ? '百万粉丝健康科普创作者' : '头部医学科普工作室主理人';
+        if (state.route === 'pharma') return age < 34 ? '药企医学事务经理（MSL）' : '跨国药企临床医学总监';
+        if (age < 34) return '主治医师 · 临床骨干';
+        if (age < 46) return '副主任医师 · 科室中坚';
+        return '主任医师 / 资深医学专家';
+      }
+
+      function evaluateEnding(isSuddenDeath) {
+        if (isSuddenDeath) {
+          return {
+            id: 'sudden_death',
+            title: '凌晨四点的值班室：心源性猝死',
+            tier: '突发隐藏结局',
+            isSudden: true,
+            finalRank: '倒在黎明前的住院/值班医师',
+            diagnosis: '诊断书：监护仪已经拉平，病程记录停在“待续”。请替所有还在熬夜的值班医生记住——治病救人之前，先把自己当成人。',
+            desc: '连续超负荷运转加上曾有晕厥前科，你再次在凌晨四点的值班室倒下。这一次，急诊抢救室的灯光没能把你拉回来。'
+          };
+        }
+
+        const s = state.stats;
+        const tags = state.tags;
+        const hasStain = tags.includes('学术污点') || tags.includes('医疗隐患');
+
+        if (hasStain) {
+          return {
+            id: 'exile',
+            title: '吊销执照与学术流放',
+            tier: '职业红线结局',
+            isSudden: false,
+            finalRank: '被撤销执业资格的前医师',
+            diagnosis: '诊断书：白大褂最怕的不是旧血渍，而是灰色信封和造假数据。侥幸心理终究没能通过行业伦理的复核。',
+            desc: '当年埋下的学术造假与回扣隐患在专项审查中被彻底查实，你交回了执业证书，黯然离开奋斗半生的医疗圈。'
+          };
+        }
+
+        if (state.faintCount >= 2 || s.energy < 20) {
+          return {
+            id: 'burnout',
+            title: '耗竭病退的旁观者',
+            tier: '过劳警示结局',
+            isSudden: false,
+            finalRank: '提前病退的资深医师',
+            diagnosis: '诊断书：您把 100% 的续航都献给了门诊与手术台，却忘了给自己留 10% 的备用电池。建议立刻停止熬夜并强制休假。',
+            desc: '几十年的连轴转让你全身亮起红灯，在 55 岁到来之前你不得不提前病退，在病友群里默默看着年轻医生们奔忙。'
+          };
+        }
+
+        if (s.clinical >= 75 && (tags.includes('临床硬功') || tags.includes('医者仁心'))) {
+          return {
+            id: 'master_surgeon',
+            title: '无影灯下的定海神针（一代名医）',
+            tier: '临床巅峰结局',
+            isSudden: false,
+            finalRank: '三甲医院顶尖学科带头人 / 主任医师',
+            diagnosis: '诊断书：建议立刻停止在家族群免费看舌苔，并远离所有凌晨三点的急诊室——您已是病人心中最后的防线，请务必保重身体。',
+            desc: '三十年磨一剑，无数危重患者在你手中重获新生。学生们总爱跟在你身后查房，学你面对生死时那份沉稳而温柔的笃定。'
+          };
+        }
+
+        if (s.research >= 75 && (tags.includes('学术坚守') || tags.includes('医者仁心'))) {
+          return {
+            id: 'scientist',
+            title: '医学科学家的殿堂',
+            tier: '学术巅峰结局',
+            isSudden: false,
+            finalRank: '国家级临床医学研究中心首席科学家',
+            diagnosis: '诊断书：恭喜熬过实验鼠染病与 1800 元规培地狱，您的发量已申请吉尼斯保护，发表的论文足以写进下一版统编教材。',
+            desc: '你从基础实验一路打通临床转化，改写了多项疾病的诊疗指南，让医学的边界向前推进了一大步。'
+          };
+        }
+
+        if ((state.route === 'media' || tags.includes('科普顶流预备') || tags.includes('医学自媒体人')) && s.comm >= 65 && !hasStain) {
+          return {
+            id: 'media_star',
+            title: '全网千万粉丝健康科普大V',
+            tier: '新媒体顶流结局',
+            isSudden: false,
+            finalRank: '头部医学科普IP主理人 / 健康传播学者',
+            diagnosis: '诊断书：脱下传统白大褂也能救人——您一条 3 分钟的辟谣视频，比门诊坐诊一年科普的人还多。请继续保持严谨！',
+            desc: '你把深奥的医学文献翻译成老百姓听得懂的家常话，成为千万家庭手机里最信任的“云端家庭医生”。'
+          };
+        }
+
+        if ((state.route === 'pharma' || tags.includes('医药研发总监')) && s.research >= 50 && s.network >= 55) {
+          return {
+            id: 'pharma_director',
+            title: '跨国药企医学总监',
+            tier: '医药研发结局',
+            isSudden: false,
+            finalRank: '跨国药企全球临床开发医学总监',
+            diagnosis: '诊断书：成功告别 1800 元规培与无尽夜班，用全球多中心临床试验数据在医药研发史上写下了自己的名字。',
+            desc: '你主导的多款创新药顺利获批上市，让曾经无药可医的患者迎来了新的生机，也实现了优渥体面的职业人生。'
+          };
+        }
+
+        if (tags.includes('国际救援领袖') || (tags.includes('援外医疗先锋') && s.clinical >= 60)) {
+          return {
+            id: 'global_aid',
+            title: '无国界生命使者',
+            tier: '国际救援结局',
+            isSudden: false,
+            finalRank: '国家援外医疗队资深专家 / 国际救援协调官',
+            diagnosis: '诊断书：您的脚步丈量过缺医少药的荒原与战地诊所，那身沾满风沙的白大褂是世间最耀眼的勋章。',
+            desc: '跨越山海与语言障碍，你在条件简陋的帐篷医院里一次次跑赢死神，赢得了跨越国界的敬意。'
+          };
+        }
+
+        if (tags.includes('智慧医疗先驱') && s.research >= 60) {
+          return {
+            id: 'smart_med',
+            title: '智慧医疗破局者',
+            tier: '跨界先锋结局',
+            isSudden: false,
+            finalRank: '智慧医疗研究院院长 / 临床AI首席专家',
+            diagnosis: '诊断书：当别人还在担心被 AI 抢饭碗时，您已经把大模型驯化成了最听话的住院总医师。',
+            desc: '你带领团队将海量临床病历转化为精准辅助决策系统，让偏远地区医院也能共享三甲水准的诊疗支持。'
+          };
+        }
+
+        if (s.network >= 70 && (s.clinical >= 55 || s.comm >= 55)) {
+          return {
+            id: 'industry_leader',
+            title: '医疗健康产业领航人',
+            tier: '产业领袖结局',
+            isSudden: false,
+            finalRank: '知名专科连锁创始人 / 创新药企首席医学官',
+            diagnosis: '诊断书：既懂临床痛点又懂商业闭环，您成功证明了医学生跳出体制内夜班也能发光发热。',
+            desc: '你搭建起高水准的医疗服务与创新研发平台，不仅实现了财务与时间自由，也让更多优质医疗资源触手可及。'
+          };
+        }
+
+        if ((tags.includes('体制内安稳') || tags.includes('基层守望')) && s.comm >= 55) {
+          return {
+            id: 'gatekeeper',
+            title: '街坊最信赖的守门人',
+            tier: '基层大医结局',
+            isSudden: false,
+            finalRank: '社区/县域首席全科名医',
+            diagnosis: '诊断书：方圆五公里的叔叔阿姨都把您的电话设成了一键拨号，烟火气里的信任感胜过任何头衔。',
+            desc: '你把最踏实的青春留在了基层诊室，三代人的健康档案都在你心里清清楚楚，是街坊心中无可替代的定心丸。'
+          };
+        }
+
+        if (s.energy >= 60) {
+          return {
+            id: 'balanced_life',
+            title: '从容自洽的医界生活家',
+            tier: '身心平衡结局',
+            isSudden: false,
+            finalRank: '副主任医师 / 健康生活践行者',
+            diagnosis: '诊断书：体检报告全绿、睡眠规律、还能抽空陪家人看海——您在医学生群像里堪称稀缺物种！',
+            desc: '你没有执着于最卷的名利场，而是在治病救人与照顾自己之间找到了温和而坚定的平衡，从容走过三十年从医路。'
+          };
+        }
+
+        return {
+          id: 'ordinary_doctor',
+          title: '平凡的白衣同行者',
+          tier: '普通坚守结局',
+          isSudden: false,
+          finalRank: '临床主治 / 副主任医师',
+          diagnosis: '诊断书：没有惊天动地的热搜头衔，但您接诊过的上万名患者都记得那句温和的“别怕，按时吃药”。',
+          desc: '三十年的白大褂生涯平淡而真实，你和千千万万普通医生一样，用日复一日的坚守撑起了医疗体系的底座。'
+        };
+      }
+
+      // ==========================================
+      // 6. Core Engine & Transitions
+      // ==========================================
+      function startGame(charId) {
+        const ch = CHARACTERS.find(item => item.id === charId) || CHARACTERS[0];
+        state = {
+          char: ch,
+          act: 1,
+          node: 1,
+          age: 15,
+          route: 'clinical',
+          stats: { ...ch.stats },
+          prevStats: { ...ch.stats },
+          tags: [...ch.tags],
+          charityCount: 0,
+          faintCount: 0,
+          usedEvents: [],
+          runBadges: [],
+          timeline: [],
+          phase: 'node',
+          currentEvent: null,
+          lastOutcome: null,
+          pendingNext: null,
+          endingData: null
+        };
+        document.getElementById('hudWrapper').style.display = 'block';
+        playTone('click');
+        renderAll();
+        scrollToTop();
+      }
+
+      function scrollToTop() {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      function applyEffects(effects) {
+        state.prevStats = { ...state.stats };
+        const deltas = {};
+        for (const key of ['clinical', 'research', 'comm', 'energy', 'network']) {
+          if (typeof effects[key] === 'number' && effects[key] !== 0) {
+            const before = state.stats[key];
+            let after = before + effects[key];
+            if (key === 'energy') {
+              after = Math.min(100, after);
+            } else {
+              after = Math.max(0, Math.min(100, after));
+            }
+            state.stats[key] = after;
+            deltas[key] = effects[key];
+          }
+        }
+        if (effects.charity) {
+          state.charityCount += effects.charity;
+        }
+        return deltas;
+      }
+
+      function pickRandomEventForAct(actNum) {
+        const unused = RANDOM_EVENTS.filter(ev => !state.usedEvents.includes(ev.id));
+        if (unused.length === 0) return null;
+
+        const actMatched = unused.filter(ev => ev.actPool.includes(actNum));
+        const pool = actMatched.length > 0 ? actMatched : unused;
+
+        const hotInPool = pool.filter(ev => ev.isHot);
+        const classicInPool = pool.filter(ev => !ev.isHot);
+        let chosen;
+        if ((actNum === 3 || actNum === 4) && hotInPool.length > 0 && Math.random() < 0.72) {
+          chosen = hotInPool[Math.floor(Math.random() * hotInPool.length)];
+        } else if (classicInPool.length > 0 && Math.random() < 0.65) {
+          chosen = classicInPool[Math.floor(Math.random() * classicInPool.length)];
+        } else {
+          chosen = pool[Math.floor(Math.random() * pool.length)];
+        }
+        state.usedEvents.push(chosen.id);
+        return chosen;
+      }
+
+      function handleChoice(choice) {
+        playTone('click');
+        const deltas = applyEffects(choice.effects || {});
+
+        if (choice.addTag && !state.tags.includes(choice.addTag)) {
+          state.tags.push(choice.addTag);
+        }
+        if (choice.setRoute) {
+          state.route = choice.setRoute;
+        }
+        if (choice.badge) {
+          unlockBadge(choice.badge);
+        }
+
+        state.timeline.push({
+          age: state.age,
+          title: state.phase === 'event' ? state.currentEvent.title : getNodeConfig(state.node).title,
+          choice: choice.text,
+          log: choice.log,
+          deltas,
+          isCrisis: false
+        });
+
+        let nextAction;
+        if (state.phase === 'node') {
+          const n = state.node;
+          if (n % 2 === 1) {
+            const ev = pickRandomEventForAct(Math.ceil(n / 2));
+            if (ev) {
+              nextAction = { type: 'event', event: ev };
+            } else {
+              nextAction = { type: 'node', node: n + 1 };
+            }
+          } else if (n < 10) {
+            nextAction = { type: 'node', node: n + 1 };
+          } else {
+            nextAction = { type: 'ending' };
+          }
+        } else if (state.phase === 'event') {
+          if (state.node < 10) {
+            nextAction = { type: 'node', node: state.node + 1 };
+          } else {
+            nextAction = { type: 'ending' };
+          }
+        }
+
+        if (state.stats.energy <= 0) {
+          if (state.tags.includes('经历过值班晕厥')) {
+            playTone('flatline');
+            state.faintCount += 1;
+            state.stats.energy = 0;
+            state.timeline.push({
+              age: state.age,
+              title: '【突发隐藏结局】凌晨四点的值班室',
+              choice: '心电监护仪拉平',
+              log: '连续过劳后身心精力再次归零，突发心源性猝死。',
+              deltas: {},
+              isCrisis: true
+            });
+            unlockBadge('凌晨四点蓝屏见证者');
+            state.phase = 'ending';
+            state.endingData = evaluateEnding(true);
+            unlockEnding(state.endingData.id);
+            renderAll(deltas, true);
+            scrollToTop();
+            return;
+          } else {
+            playTone('alert');
+            state.faintCount += 1;
+            state.stats.energy = 20;
+            state.stats.network = Math.max(0, state.stats.network - 15);
+            state.tags.push('经历过值班晕厥');
+            unlockBadge('凌晨四点蓝屏见证者');
+            state.timeline.push({
+              age: state.age,
+              title: '【突发危机】值班室晕厥危机',
+              choice: '急诊输液 · 强制病休',
+              log: '身心精力首次归零昏倒在值班室，强制输液休息（精力恢复至20，人脉积蓄 -15）。',
+              deltas: { energy: 20, network: -15 },
+              isCrisis: true
+            });
+            state.phase = 'crisis';
+            state.pendingNext = nextAction;
+            renderAll(deltas, true);
+            scrollToTop();
+            return;
+          }
+        }
+
+        if (state.stats.energy < 20) {
+          playTone('alert');
+        }
+
+        state.lastOutcome = {
+          text: choice.log,
+          deltas,
+          subNote: choice.subNote || null
+        };
+        state.pendingNext = nextAction;
+        state.phase = 'outcome';
+        renderAll(deltas, false);
+        scrollToTop();
+      }
+
+      function proceedNext() {
+        playTone('click');
+        const next = state.pendingNext;
+        if (!next) return;
+        if (next.type === 'event') {
+          state.phase = 'event';
+          state.currentEvent = next.event;
+        } else if (next.type === 'node') {
+          state.phase = 'node';
+          state.node = next.node;
+          const cfg = getNodeConfig(next.node);
+          state.age = cfg.age;
+          state.act = Math.ceil(next.node / 2);
+        } else if (next.type === 'ending') {
+          state.phase = 'ending';
+          state.endingData = evaluateEnding(false);
+          unlockEnding(state.endingData.id);
+        }
+        renderAll();
+        scrollToTop();
+      }
+
+      // ==========================================
+      // 7. Rendering Functions
+      // ==========================================
+      function renderHUD(deltas = {}, shake = false) {
+        const hudCard = document.getElementById('hudCard');
+        const ecgBadge = document.getElementById('ecgBadge');
+        const ecgPoly = document.getElementById('ecgPolyline');
+        const overworkBadge = document.getElementById('overworkBadge');
+
+        document.getElementById('hudName').textContent = state.char.name;
+        document.getElementById('hudAge').textContent = state.age + '岁';
+        document.getElementById('hudRank').textContent = getCurrentRank();
+
+        const isSudden = state.phase === 'ending' && state.endingData && state.endingData.isSudden;
+        const isLowEnergy = state.stats.energy < 20 && !isSudden;
+
+        hudCard.classList.toggle('overwork-alert', isLowEnergy);
+        ecgBadge.classList.toggle('alert', isLowEnergy);
+        ecgBadge.classList.toggle('flat', isSudden);
+        overworkBadge.style.display = isLowEnergy ? 'inline-flex' : 'none';
+
+        if (isSudden) {
+          ecgPoly.setAttribute('points', '0,12 60,12');
+        } else {
+          ecgPoly.setAttribute('points', '0,12 12,12 16,6 20,18 24,3 28,21 32,12 42,12 46,9 50,12 60,12');
+        }
+
+        if (shake) {
+          hudCard.classList.remove('animate-shake');
+          void hudCard.offsetWidth;
+          hudCard.classList.add('animate-shake');
+        }
+
+        const statsRow = document.getElementById('statsRow');
+        statsRow.innerHTML = '';
+        STAT_META.forEach(m => {
+          const val = state.stats[m.key];
+          const delta = deltas[m.key];
+          const isDanger = m.key === 'energy' && val < 20;
+
+          const pill = document.createElement('div');
+          pill.className = 'stat-pill' + (isDanger ? ' danger' : '') + (delta ? ' bounce' : '');
+
+          let deltaHtml = '';
+          if (typeof delta === 'number' && delta !== 0) {
+            deltaHtml = `<span class="stat-delta ${delta > 0 ? 'pos' : 'neg'}">${delta > 0 ? '+' + delta : delta}</span>`;
+          }
+
+          const pct = Math.max(0, Math.min(100, (val / m.max) * 100));
+          const barColor = isDanger ? '#E11D48' : m.color;
+
+          pill.innerHTML = `
+            ${deltaHtml}
+            <div class="stat-label-row">${m.label}</div>
+            <div class="stat-val">${val}</div>
+            <div class="stat-bar-track">
+              <div class="stat-bar-fill" style="width:${pct}%; background:${barColor};"></div>
+            </div>
+          `;
+          statsRow.appendChild(pill);
+        });
+      }
+
+      function renderStartScreen() {
+        document.getElementById('hudWrapper').style.display = 'none';
+        const stage = document.getElementById('mainStage');
+        stage.innerHTML = `
+          <div class="hero-card animate-card">
+            <div class="hero-ecg-wrap">
+              <svg width="140" height="24" viewBox="0 0 120 24">
+                <polyline class="ecg-line" points="0,12 22,12 28,6 34,18 40,2 46,22 52,12 72,12 78,8 84,12 120,12" />
+              </svg>
+            </div>
+            <h1 class="hero-title">临床医学学生模拟人生</h1>
+            <p class="hero-sub">15岁高一选科 — 55岁白大褂传承 · 无影灯下的生命手记</p>
+            <div style="display:flex; justify-content:center; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
+              <button id="btnOpenStartBadges" class="btn-secondary" style="width:auto; padding:7px 14px; font-size:12.5px;">
+                成就徽章与结局图鉴 (${persisted.badges.length}/${BADGES_META.length} · ${persisted.endings.length}/${ENDINGS_META.length})
+              </button>
+            </div>
+            <div class="char-grid" id="charGrid"></div>
+            <div style="margin-top:16px;">
+              <button id="btnStartRun" class="btn-primary">
+                建立个人电子病历 · 开启从医之路
+              </button>
+            </div>
+          </div>
+        `;
+
+        const grid = document.getElementById('charGrid');
+        CHARACTERS.forEach(ch => {
+          const card = document.createElement('div');
+          card.className = 'char-card' + (selectedCharId === ch.id ? ' selected' : '');
+          card.innerHTML = `
+            <div>
+              <div class="char-name">${ch.name}</div>
+              <div class="char-archetype">${ch.archetype}</div>
+              <p class="char-desc" style="margin:6px 0;">${ch.desc}</p>
+              <div style="font-size:11.5px; color:#0F766E; font-weight:600; background:#F0FDFA; padding:5px 8px; border-radius:6px; margin-bottom:8px;">
+                ${ch.perk}
+              </div>
+            </div>
+            <div class="char-mini-stats">
+              <span class="char-mini-stat">临床 ${ch.stats.clinical}</span>
+              <span class="char-mini-stat">科研 ${ch.stats.research}</span>
+              <span class="char-mini-stat">沟通 ${ch.stats.comm}</span>
+              <span class="char-mini-stat">精力 ${ch.stats.energy}</span>
+              <span class="char-mini-stat">人脉 ${ch.stats.network}</span>
+            </div>
+          `;
+          card.addEventListener('click', () => {
+            selectedCharId = ch.id;
+            playTone('click');
+            renderStartScreen();
+          });
+          grid.appendChild(card);
+        });
+
+        document.getElementById('btnStartRun').addEventListener('click', () => startGame(selectedCharId));
+        document.getElementById('btnOpenStartBadges').addEventListener('click', openBadgesSheet);
+      }
+
+      function renderTagsStrip() {
+        if (!state.tags.length) return '';
+        return `<div class="tags-strip">` + state.tags.map(t => {
+          const isWarn = t === '经历过值班晕厥' || t === '学术污点' || t === '医疗隐患';
+          const isPos = ['医者仁心', '高铁救人英雄', '热搜辟谣侠', '把AI聊到沉默', '智慧医疗先驱', '白衣战友'].includes(t);
+          return `<span class="tag-chip ${isWarn ? 'warning' : (isPos ? 'positive' : '')}">${t}</span>`;
+        }).join('') + `</div>`;
+      }
+
+      function renderNodeOrEvent() {
+        const stage = document.getElementById('mainStage');
+        const isEvent = state.phase === 'event';
+        const data = isEvent ? state.currentEvent : getNodeConfig(state.node);
+
+        const tagText = isEvent ? data.category : data.act;
+        const cardClass = isEvent ? 'chart-card random-event animate-card' : 'chart-card animate-card';
+
+        stage.innerHTML = `
+          <div class="${cardClass}">
+            <div class="act-header">
+              <span class="act-tag ${isEvent ? 'random' : ''}">${tagText}</span>
+              <span class="age-badge">${state.age}岁</span>
+            </div>
+            <h2 class="scene-title">${data.title}</h2>
+            ${renderTagsStrip()}
+            <p class="scene-body">${data.body}</p>
+            <div id="choicesList" class="choices-list"></div>
+          </div>
+        `;
+
+        const list = document.getElementById('choicesList');
+        data.choices.forEach(ch => {
+          const btn = document.createElement('button');
+          btn.className = 'choice-btn' + (ch.exclusiveLabel ? ' exclusive' : '');
+          if (ch.disabled) btn.disabled = true;
+
+          let subHtml = '';
+          if (ch.exclusiveLabel) {
+            subHtml += `<span class="exclusive-pill">${ch.exclusiveLabel}</span>`;
+          }
+          if (ch.reqText) {
+            subHtml += `<span class="req-pill ${ch.disabled ? 'locked' : ''}">${ch.reqText}</span>`;
+          }
+
+          btn.innerHTML = `
+            <span class="choice-main">${ch.text}</span>
+            ${subHtml ? `<span class="choice-sub">${subHtml}</span>` : ''}
+          `;
+          btn.addEventListener('click', () => handleChoice(ch));
+          list.appendChild(btn);
+        });
+      }
+
+      function renderOutcome() {
+        const stage = document.getElementById('mainStage');
+        const out = state.lastOutcome;
+        const deltaHtml = Object.entries(out.deltas).map(([k, v]) => {
+          const meta = STAT_META.find(m => m.key === k);
+          return `<span class="delta-chip ${v > 0 ? 'pos' : 'neg'}">${meta.full} ${v > 0 ? '+' + v : v}</span>`;
+        }).join('');
+
+        stage.innerHTML = `
+          <div class="chart-card animate-card">
+            <div class="act-header">
+              <span class="act-tag">病历记录已更新</span>
+              <span class="age-badge">${state.age}岁</span>
+            </div>
+            <div class="outcome-box">
+              <div style="font-size:15px; font-weight:700; color:#0F172A; line-height:1.6;">${out.text}</div>
+              ${out.subNote ? `<div style="font-size:12.5px; color:#B45309; margin-top:6px;">注：${out.subNote}</div>` : ''}
+              ${deltaHtml ? `<div class="outcome-deltas">${deltaHtml}</div>` : ''}
+            </div>
+            ${state.stats.energy < 20 ? `
+              <div style="background:#FFF1F2; border:1px solid #FECDD3; border-radius:10px; padding:10px 12px; margin-bottom:14px; font-size:13px; color:#9F1239; font-weight:600;">
+                过劳预警：当前身心精力已低于 20！若继续透支归零，极可能触发值班室晕厥甚至更严重后果。
+              </div>
+            ` : ''}
+            <button id="btnContinue" class="btn-primary">继续下一阶段</button>
+          </div>
+        `;
+        document.getElementById('btnContinue').addEventListener('click', proceedNext);
+      }
+
+      function renderCrisis() {
+        const stage = document.getElementById('mainStage');
+        stage.innerHTML = `
+          <div class="chart-card crisis-event animate-card animate-shake">
+            <div class="act-header">
+              <span class="act-tag crisis">突发医疗危机 · 身心精力归零</span>
+              <span class="age-badge">${state.age}岁</span>
+            </div>
+            <h2 class="scene-title" style="color:#9F1239;">值班室晕厥危机事件</h2>
+            <p class="scene-body">
+              连续高强度连轴转后，你的身心精力彻底归零，在清晨交班前昏倒在了值班室地板上。同事紧急把你推入急诊抢救室输液、安排强制病休。
+            </p>
+            <div class="outcome-box crisis">
+              <div style="font-size:14px; font-weight:700; color:#9F1239;">强制抢救与病休结算</div>
+              <div class="outcome-deltas">
+                <span class="delta-chip pos">身心精力 恢复至 20</span>
+                <span class="delta-chip neg">积蓄人脉 -15</span>
+                <span class="delta-chip neg">新增标签：经历过值班晕厥</span>
+              </div>
+            </div>
+            <div style="font-size:13px; color:#9F1239; font-weight:700; margin-bottom:14px;">
+              警告：您已持有“经历过值班晕厥”记录！若后续身心精力再次归零，将直接触发突发猝死隐藏结局。
+            </div>
+            <button id="btnRecoverContinue" class="btn-primary" style="background:linear-gradient(135deg,#E11D48,#9F1239);">
+              拔掉留置针 · 咬牙返回主线
+            </button>
+          </div>
+        `;
+        document.getElementById('btnRecoverContinue').addEventListener('click', proceedNext);
+      }
+
+      function renderEnding() {
+        const stage = document.getElementById('mainStage');
+        const end = state.endingData;
+        const s = state.stats;
+        const hasStain = state.tags.includes('学术污点') || state.tags.includes('医疗隐患');
+        const easterEgg = !end.isSudden && !hasStain && s.comm >= 60 && state.charityCount >= 3;
+
+        const highlightTags = state.tags.filter(t =>
+          ['名校八年制', '临床硬功', '学术坚守', '医者仁心', '智慧医疗先驱', '白衣战友', '基层守望', '高铁救人英雄', '热搜辟谣侠', '把AI聊到沉默', '热搜冷静医者'].includes(t)
+        );
+
+        stage.innerHTML = `
+          <div class="chart-card ${end.isSudden ? 'crisis-event animate-shake' : ''} animate-card">
+            <div class="act-header">
+              <span class="act-tag ${end.isSudden ? 'crisis' : ''}">${end.tier}</span>
+              <span class="age-badge">${end.isSudden ? state.age + '岁 · 主线终止' : '55岁 · 执业终章'}</span>
+            </div>
+            <h2 class="scene-title">${end.title}</h2>
+            <p class="scene-body">${end.desc}</p>
+
+            ${easterEgg ? `
+              <div class="easter-egg-banner">
+                <strong>隐藏公益彩蛋触发【提灯人的微光】</strong><br/>
+                全剧守住医者仁心且公益义诊/救人累计 ${state.charityCount} 次：当年你在基层或急诊救下的孩子也考上了医学院，穿上白大褂站在了你的面前。
+              </div>
+            ` : ''}
+
+            <div class="diagnosis-card ${end.isSudden ? 'sudden-death' : ''}">
+              <div class="diagnosis-header">
+                <div>
+                  <div style="font-size:11px; color:#64748B; font-weight:700;">55岁“医路诊断书” · 分享战绩卡</div>
+                  <div style="font-size:15px; font-weight:800; color:#0F172A; margin-top:2px;">${state.char.name}（${state.char.archetype.split('·')[0].trim()}）</div>
+                  <div style="font-size:12px; color:#0284C7; font-weight:700;">最终职称：${end.finalRank}</div>
+                </div>
+                <div class="diagnosis-stamp ${end.isSudden ? 'red' : ''}">
+                  ${end.isSudden ? '心电拉平' : '医路结业'}
+                </div>
+              </div>
+              <div class="diagnosis-quote">${end.diagnosis}</div>
+              <div style="font-size:12px; color:#475569; margin-top:8px;">
+                <strong>高光标签：</strong>${highlightTags.length ? highlightTags.join(' · ') : '平凡坚守'}
+              </div>
+              <div style="font-size:12px; color:#475569; margin-top:4px;">
+                <strong>解锁徽章：</strong>${state.runBadges.length ? state.runBadges.join(' · ') : '暂无'}
+              </div>
+            </div>
+
+            <button id="btnCopyReport" class="btn-primary">
+              复制“医路诊断书”战绩文案
+            </button>
+            <div class="btn-row-2">
+              <button id="btnEndChart" class="btn-secondary">查看完整电子病历</button>
+              <button id="btnPlayAgain" class="btn-secondary">开启二周目</button>
+            </div>
+          </div>
+        `;
+
+        document.getElementById('btnCopyReport').addEventListener('click', () => {
+          const text = [
+            `🩺 《临床医学学生模拟人生》55岁医路诊断书`,
+            `👤 主角：${state.char.name}（${state.char.archetype}）`,
+            `🏅 最终职称：${end.finalRank}`,
+            `🎬 结局：【${end.title}】${easterEgg ? ' + ✨彩蛋【提灯人的微光】' : ''}`,
+            `📊 五维属性：临床 ${s.clinical} | 科研 ${s.research} | 沟通 ${s.comm} | 精力 ${s.energy} | 人脉 ${s.network}`,
+            `💬 ${end.diagnosis}`,
+            `🏷️ 高光名场面：${highlightTags.length ? highlightTags.join('、') : '平凡白衣坚守'}`
+          ].join('\n');
+
+          copyToClipboard(text);
+        });
+
+        document.getElementById('btnEndChart').addEventListener('click', openChartSheet);
+        document.getElementById('btnPlayAgain').addEventListener('click', () => {
+          playTone('click');
+          state = null;
+          renderStartScreen();
+          scrollToTop();
+        });
+      }
+
+      function copyToClipboard(text) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(() => {
+            showToast('战绩文案已复制到剪贴板！');
+          }).catch(() => fallbackCopy(text));
+        } else {
+          fallbackCopy(text);
+        }
+      }
+
+      function fallbackCopy(text) {
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          document.body.removeChild(ta);
+          showToast('战绩文案已复制到剪贴板！');
+        } catch (e) {
+          showToast('复制失败，请手动截图分享');
+        }
+      }
+
+      function renderAll(deltas = {}, shake = false) {
+        if (!state) {
+          renderStartScreen();
+          return;
+        }
+        renderHUD(deltas, shake);
+        if (state.phase === 'node' || state.phase === 'event') {
+          renderNodeOrEvent();
+        } else if (state.phase === 'outcome') {
+          renderOutcome();
+        } else if (state.phase === 'crisis') {
+          renderCrisis();
+        } else if (state.phase === 'ending') {
+          renderEnding();
+        }
+      }
+
+      // ==========================================
+      // 8. Bottom Sheet Modals
+      // ==========================================
+      function openSheet(title, html) {
+        document.getElementById('sheetTitle').textContent = title;
+        document.getElementById('sheetBody').innerHTML = html;
+        document.getElementById('sheetBackdrop').classList.add('open');
+      }
+
+      function closeSheet() {
+        document.getElementById('sheetBackdrop').classList.remove('open');
+      }
+
+      function openChartSheet() {
+        if (!state) return;
+        const itemsHtml = state.timeline.length
+          ? state.timeline.slice().reverse().map(item => `
+              <div class="timeline-item ${item.isCrisis ? 'crisis' : ''}">
+                <div style="font-size:12px; font-weight:800; color:${item.isCrisis ? '#E11D48' : '#0284C7'};">
+                  ${item.age}岁 · ${item.title}
+                </div>
+                <div style="font-size:13px; font-weight:700; color:#0F172A; margin:2px 0;">抉择：${item.choice}</div>
+                <div style="font-size:12.5px; color:#475569;">${item.log}</div>
+              </div>
+            `).join('')
+          : '<p style="color:#64748B; font-size:13px;">尚未产生病历节点记录，请先做出第一个选择。</p>';
+
+        openSheet(`${state.char.name} · 个人电子执业履历`, itemsHtml);
+      }
+
+      function openBadgesSheet() {
+        const badgesHtml = BADGES_META.map(b => {
+          const unlocked = persisted.badges.includes(b.id);
+          return `
+            <div class="badge-box ${unlocked ? 'unlocked' : 'locked'}">
+              <div style="font-size:13px; font-weight:800; color:#0F172A;">${unlocked ? '✓ ' : '🔒 '}${b.name}</div>
+              <div style="font-size:11.5px; color:#64748B; margin-top:3px;">${b.desc}</div>
+            </div>
+          `;
+        }).join('');
+
+        const endingsHtml = ENDINGS_META.map(e => {
+          const unlocked = persisted.endings.includes(e.id);
+          return `
+            <div style="padding:8px 10px; border-radius:8px; border:1px solid #E2E8F0; background:${unlocked ? '#F0F9FF' : '#F8FAFC'}; margin-bottom:6px;">
+              <div style="display:flex; justify-content:space-between; font-size:13px; font-weight:700; color:#0F172A;">
+                <span>${unlocked ? e.name : '？？？'}</span>
+                <span style="font-size:11px; color:${unlocked ? '#0284C7' : '#94A3B8'};">${e.tier}</span>
+              </div>
+              <div style="font-size:11.5px; color:#64748B; margin-top:2px;">${unlocked ? e.desc : '尚未达成该结局'}</div>
+            </div>
+          `;
+        }).join('');
+
+        openSheet(
+          '趣味成就徽章与结局图鉴',
+          `<div style="font-size:13px; font-weight:800; margin-bottom:8px; color:#334155;">趣味梗图徽章 (${persisted.badges.length}/${BADGES_META.length})</div>
+           <div class="badge-grid">${badgesHtml}</div>
+           <div style="font-size:13px; font-weight:800; margin:12px 0 8px; color:#334155;">执业结局图鉴 (${persisted.endings.length}/${ENDINGS_META.length})</div>
+           ${endingsHtml}`
+        );
+      }
+
+      function openRestartSheet() {
+        openSheet(
+          '重新建立电子病历',
+          `<p style="font-size:14px; color:#334155; margin-top:0;">确定要结束当前执业历程，返回主角选择页面吗？（已解锁的成就徽章与结局图鉴会保留）</p>
+           <div class="btn-row-2">
+             <button id="btnCancelRestart" class="btn-secondary">继续当前生涯</button>
+             <button id="btnConfirmRestart" class="btn-primary" style="background:linear-gradient(135deg,#E11D48,#9F1239);">确认重开</button>
+           </div>`
+        );
+        document.getElementById('btnCancelRestart').addEventListener('click', closeSheet);
+        document.getElementById('btnConfirmRestart').addEventListener('click', () => {
+          closeSheet();
+          state = null;
+          renderStartScreen();
+          scrollToTop();
+        });
+      }
+
+      // ==========================================
+      // 9. Event Listeners & Init
+      // ==========================================
+      document.getElementById('btnChart').addEventListener('click', openChartSheet);
+      document.getElementById('btnBadges').addEventListener('click', openBadgesSheet);
+      document.getElementById('btnRestartTop').addEventListener('click', openRestartSheet);
+      document.getElementById('btnCloseSheet').addEventListener('click', closeSheet);
+      document.getElementById('sheetBackdrop').addEventListener('click', (e) => {
+        if (e.target === e.currentTarget) closeSheet();
+      });
+      document.getElementById('btnSound').addEventListener('click', () => {
+        soundEnabled = !soundEnabled;
+        document.getElementById('soundOnIcon').style.display = soundEnabled ? 'block' : 'none';
+        document.getElementById('soundOffIcon').style.display = soundEnabled ? 'none' : 'block';
+        showToast(soundEnabled ? '心电监护音效已开启' : '心电监护音效已静音');
+      });
+
+      renderStartScreen();
+    })();
+  </script>
+</body>
+</html>
